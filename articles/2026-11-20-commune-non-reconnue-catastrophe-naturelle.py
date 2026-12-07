@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 
 ARTICLE = {
-    "brouillon": True,
-
     "slug": "commune-non-reconnue-catastrophe-naturelle",
 
     "titre": ("Votre commune n’est pas dans l’arrêté : ce que vous pouvez "
