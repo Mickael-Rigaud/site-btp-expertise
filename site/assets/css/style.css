@@ -784,13 +784,38 @@ li { margin-bottom: .4em; }
 /* Les trois zones sont empilées, pas mises en colonnes : chacune porte un
    paragraphe et une liste de communes, et aucune ne doit sembler secondaire. */
 .zones { display: grid; grid-template-columns: 1fr; gap: 0; max-width: var(--largeur); margin: 0 auto; }
-.zone-bloc { padding: 34px 0; border-top: 1px solid var(--gris-bord); scroll-margin-top: 110px; }
+/* L'identite de la zone tient dans la colonne de gauche, le texte a droite.
+   Les deux restent alignes en haut : les descriptions n'ont pas la meme
+   longueur d'une zone a l'autre. */
+.zone-bloc {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 16px 44px;
+  align-items: start;
+  padding: 28px 0;
+  border-top: 1px solid var(--gris-bord);
+  scroll-margin-top: 110px;
+}
 .zone-bloc:first-child { border-top: 0; padding-top: 0; }
-.zone-bloc > p { max-width: 70ch; }
+@media (max-width: 880px) {
+  .zone-bloc { grid-template-columns: 1fr; gap: 12px; }
+}
+.zone-bloc__corps > p { margin: 0; max-width: 72ch; }
+/* La liste de communes n'est pas de la prose : la brider a 72 caracteres
+   comme la description lui faisait sept lignes au lieu de quatre. Elle prend
+   toute la colonne. */
+.zone-bloc__communes {
+  margin-top: .7em !important;
+  max-width: none !important;
+  font-size: .9rem;
+  color: var(--texte-clair);
+  line-height: 1.55;
+}
+.zone-bloc__communes strong { color: var(--bleu-texte); font-weight: 700; }
 
 .zone-bloc__departements {
   display: flex; flex-wrap: wrap; gap: 8px;
-  padding: 0; list-style: none; margin: 0 0 1.1em;
+  padding: 0; list-style: none; margin: 0;
 }
 .zone-bloc__departements li {
   margin: 0;
@@ -803,7 +828,7 @@ li { margin-bottom: .4em; }
   font-weight: 600;
 }
 .zone-bloc__departements li span { color: var(--bleu); font-weight: 800; }
-.zone__titre { display: flex; align-items: baseline; gap: 10px; margin-bottom: .8em; }
+.zone__titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: .6em; }
 .zone__titre h3 { margin: 0; font-weight: 800; text-transform: uppercase; }
 .zone__titre span { font-weight: 800; color: var(--orange); font-size: 1.2rem; }
 .villes { display: flex; flex-wrap: wrap; gap: 9px; padding: 0; list-style: none; margin: 0; }
@@ -2346,62 +2371,16 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 /* ---- Petite carte des trois villes (page zones d'intervention) ----
    Volontairement distincte de la carte d'exploration de l'accueil : le fond
    est muet, seuls les trois repères réagissent et mènent à une page. */
-.carte-villes {
+/* Les trois fiches villes, en rangee sous leur titre. La carte qui les
+   accompagnait a ete retiree : la carte de France, en haut de page, montre
+   deja la Cote d'Azur. */
+.villes-fiches {
   display: grid;
-  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  gap: 44px;
-  align-items: center;
-  justify-content: center;
-  max-width: 860px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 900px;
   margin: 0 auto;
 }
-.carte-villes__plan { min-width: 0; }
-.carte-villes svg { display: block; width: 100%; height: auto; overflow: visible; }
-
-.commune-muette {
-  fill: #E8ECF1;
-  stroke: var(--blanc);
-  stroke-width: .35;
-}
-.commune-muette--83 { fill: #EFF2F6; }
-
-/* La commune entière est la cible : elle s'allume au survol, en orange, et
-   se soulève légèrement. L'état est aussi déclenché depuis le bouton latéral
-   (classe est-active posée par le JS), pour que les deux se répondent. */
-.zone-ville { cursor: pointer; }
-.zone-ville__forme {
-  fill: #C9D3DF;
-  stroke: var(--blanc);
-  stroke-width: .6;
-  transition: fill .25s ease, transform .25s ease;
-  transform-origin: center;
-}
-.zone-ville__nom {
-  font-family: var(--titre);
-  font-size: 11px;
-  font-weight: 800;
-  fill: var(--bleu-nuit);
-  text-anchor: middle;
-  dominant-baseline: middle;
-  paint-order: stroke;
-  stroke: var(--blanc);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-  pointer-events: none;
-  transition: fill .25s ease;
-}
-.zone-ville:hover .zone-ville__forme,
-.zone-ville:focus-visible .zone-ville__forme,
-.zone-ville.est-active .zone-ville__forme {
-  fill: var(--orange);
-  transform: translateY(-2px);
-}
-.zone-ville:hover .zone-ville__nom,
-.zone-ville:focus-visible .zone-ville__nom,
-.zone-ville.est-active .zone-ville__nom { fill: var(--bleu-nuit); }
-.zone-ville:focus-visible { outline: none; }
-
-.carte-villes__liens { display: flex; flex-direction: column; gap: 12px; }
 .ville-puce {
   display: flex;
   flex-direction: column;
@@ -2513,15 +2492,12 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 }
 
 @media (max-width: 780px) {
-  .carte-villes { grid-template-columns: 1fr; gap: 24px; }
-  /* Pas de taille forcée ici : le texte est exprimé en unités du dessin, il
-     se réduit donc avec la carte. L'agrandir faisait se chevaucher
-     « Cannes » et « Antibes », qui sont voisines. */
+  .villes-fiches { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zone-ville__forme, .ville-puce { transition: fill .25s ease, border-color .2s ease; }
-  .zone-ville:hover .zone-ville__forme { transform: none; }
+  .ville-puce { transition: border-color .2s ease; }
   .ville-puce:hover, .ville-puce.est-active { transform: none; }
+  .dept-fr--zone, .repere-fr, .etiquette-fr line { transition: none; }
 }
 
 /* ---- Pages villes : Nice, Cannes, Antibes ---- */

@@ -723,38 +723,33 @@
     });
   }
 
-  /* ---- Cartes a fiches laterales (page zones d'intervention) ----
-     Deux cartes fonctionnent pareil : celle des trois villes, ou la commune
-     et le bouton a cote designent la meme ville, et celle de France, ou les
-     departements teintes et la fiche designent la meme zone. Survoler l'un
-     allume l'autre. Le clic, lui, est affaire de lien HTML, pas de script.
+  /* ---- Carte de France (page zones d'intervention) ----
+     Les departements teintes et la fiche a cote designent la meme zone :
+     survoler l'un allume l'autre, par l'attribut data-zone qu'ils partagent.
+     Le clic, lui, est affaire de lien HTML, pas de script.
 
-     Une page porte les deux : il faut donc les parcourir toutes, et la cle
-     qui relie le dessin a sa fiche change de nom d'une carte a l'autre. */
-  [[".carte-villes", "data-ville"],
-   [".carte-france", "data-zone"]].forEach(function (reglage) {
-    var selecteur = reglage[0], cle = reglage[1];
+     La carte des trois villes fonctionnait de la meme facon ; elle a ete
+     retiree de la page. Si une autre carte a fiches revient un jour, c'est
+     ici qu'elle se branche. */
+  [].slice.call(document.querySelectorAll(".carte-france")).forEach(function (carte) {
+    var cibles = [].slice.call(carte.querySelectorAll("[data-zone]"));
+    if (!cibles.length) return;
 
-    [].slice.call(document.querySelectorAll(selecteur)).forEach(function (carte) {
-      var cibles = [].slice.call(carte.querySelectorAll("[" + cle + "]"));
-      if (!cibles.length) return;
-
-      var allumer = function (valeur) {
-        cibles.forEach(function (c) {
-          c.classList.toggle("est-active", valeur !== null &&
-                             c.getAttribute(cle) === valeur);
-        });
-      };
-
+    var allumer = function (zone) {
       cibles.forEach(function (c) {
-        var valeur = c.getAttribute(cle);
-        var montrer = function () { allumer(valeur); };
-        var eteindre = function () { allumer(null); };
-        c.addEventListener("mouseenter", montrer);
-        c.addEventListener("focus", montrer);
-        c.addEventListener("mouseleave", eteindre);
-        c.addEventListener("blur", eteindre);
+        c.classList.toggle("est-active", zone !== null &&
+                           c.getAttribute("data-zone") === zone);
       });
+    };
+
+    cibles.forEach(function (c) {
+      var zone = c.getAttribute("data-zone");
+      var montrer = function () { allumer(zone); };
+      var eteindre = function () { allumer(null); };
+      c.addEventListener("mouseenter", montrer);
+      c.addEventListener("focus", montrer);
+      c.addEventListener("mouseleave", eteindre);
+      c.addEventListener("blur", eteindre);
     });
   });
 })();

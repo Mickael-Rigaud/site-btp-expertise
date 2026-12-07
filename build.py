@@ -1384,117 +1384,45 @@ def carte_zones(lien=False):
 # Villes prioritaires : Nice, Cannes, Antibes
 # ---------------------------------------------------------------------------
 
-def carte_villes():
-    """Petite carte des trois villes qui ont leur propre page.
+def villes_prioritaires():
+    """Les trois villes qui ont leur propre page.
 
-    Distincte de celle de l'accueil, qui reste une carte d'exploration commune
-    par commune. Ici le dessin est muet — aucune infobulle, aucun survol de
-    commune — et ne sert que de fond aux trois repères, seuls éléments
-    cliquables.
+    Le détail de chaque ville — désordres, quartiers, contexte — vit sur sa
+    propre page. Le répéter ici créait un doublon de contenu entre
+    /zones-intervention/ et les trois pages villes, ce qui les affaiblit
+    mutuellement aux yeux des moteurs.
+
+    Il y avait ici une carte de l’agglomération azuréenne. La carte de France,
+    en haut de la page, montre déjà la Côte d’Azur : celle-ci redisait la même
+    chose sur un tiers de hauteur d’écran. Restent les trois fiches, qui sont
+    les seuls liens du site vers ces pages — les retirer aussi les rendrait
+    orphelines.
     """
-    # On ne dessine que l'agglomération : les communes dont le centre est à
-    # moins de RAYON des trois villes. Le département entier, presque carré,
-    # noyait Nice, Cannes et Antibes dans une grande zone vide au nord.
-    RAYON = 65
-
-    ancres = [(x, y) for nom, dept, x, y in CARTE_VILLES
-              if nom in {v["nom"] for v in VILLES_PRIORITAIRES}]
-
-    def centre(trace):
-        v = [float(z) for z in re.findall(r"-?\d+\.?\d*", trace)]
-        return sum(v[0::2]) / len(v[0::2]), sum(v[1::2]) / len(v[1::2]), v
-
-    par_slug = {v["nom"]: v for v in VILLES_PRIORITAIRES}
-
-    voisines, coords, zones = [], [], {}
-    for dept, nom, code, trace in CARTE_COMMUNES:
-        if dept != "06":
-            continue
-        cx, cy, points = centre(trace)
-        if not any((cx - ax) ** 2 + (cy - ay) ** 2 <= RAYON ** 2 for ax, ay in ancres):
-            continue
-        coords += points
-        if nom in par_slug:
-            zones[nom] = (trace, cx, cy)   # commune cliquable, dessinée à part
-        else:
-            voisines.append(trace)
-
-    # Le cadrage épouse la sélection : rien n'est coupé, et il se recalcule
-    # tout seul si le fond de carte ou le rayon changent.
-    xs, ys = coords[0::2], coords[1::2]
-    marge = 16
-    viewbox = "%.1f %.1f %.1f %.1f" % (
-        min(xs) - marge, min(ys) - marge,
-        max(xs) - min(xs) + 2 * marge, max(ys) - min(ys) + 2 * marge)
-
-    fond = "\n".join(
-        '            <path class="commune-muette" d="%s"/>' % trace
-        for trace in voisines)
-
-    # C'est la commune elle-même qui s'allume, plus un point posé dessus :
-    # on survole la ville, pas une pastille à côté.
-    reperes = []
-    for v in VILLES_PRIORITAIRES:
-        if v["nom"] not in zones:
-            continue
-        trace, cx, cy = zones[v["nom"]]
-        reperes.append(
-            """<a href="/expert-batiment-%s/" class="zone-ville" data-ville="%s"
-               aria-label="Expert bâtiment à %s">
-              <path class="zone-ville__forme" d="%s"/>
-              <text class="zone-ville__nom" x="%.1f" y="%.1f">%s</text>
-            </a>""" % (v["slug"], v["nom"], v["nom"], trace, cx, cy, v["nom"]))
-
-    liens = "\n".join(
-        """        <a class="ville-puce" data-ville="%s" href="/expert-batiment-%s/">
+    fiches = "\n".join(
+        """        <a class="ville-puce" href="/expert-batiment-%s/">
           <span class="ville-puce__tete">
             <span class="ville-puce__nom">%s</span>
             <span class="ville-puce__cp">%s</span>
           </span>
           <span class="ville-puce__plus">En savoir plus <span aria-hidden="true">&rarr;</span></span>
-        </a>""" % (v["nom"], v["slug"], v["nom"], v["cp"])
+        </a>""" % (v["slug"], v["nom"], v["cp"])
         for v in VILLES_PRIORITAIRES)
 
-    return """      <div class="carte-villes" data-anim>
-        <div class="carte-villes__plan">
-          <svg viewBox="%s" role="img"
-               aria-label="Nice, Cannes et Antibes sur la Côte d’Azur, dans les Alpes-Maritimes">
-            <g class="fond">
-%s
-            </g>
-            <g class="villes-reperes">
-%s
-            </g>
-          </svg>
-        </div>
-        <div class="carte-villes__liens">
-%s
-        </div>
-      </div>
-""" % (viewbox, fond, "\n".join(reperes), liens)
-
-
-def villes_prioritaires():
-    """La carte des trois villes principales (§23, §24).
-
-    Le détail de chaque ville — désordres, quartiers, contexte — vit désormais
-    sur sa propre page. Le répéter ici créait un doublon de contenu entre
-    /zones-intervention/ et les trois pages villes, ce qui les affaiblit
-    mutuellement aux yeux des moteurs.
-    """
     return """  <section class="section section--gris">
     <div class="conteneur">
     %s
+      <div class="villes-fiches">
 %s
+      </div>
     </div>
   </section>
 """ % (
         entete_bloc("Nos secteurs principaux",
                     "Nice, Cannes <em>et Antibes</em>",
                     "Le cabinet est implanté sur la Côte d’Azur et y a une présence "
-                    "quotidienne. Cliquez sur une ville pour découvrir son parc "
-                    "immobilier et les désordres qu’on y rencontre."),
-        carte_villes(),
+                    "quotidienne. Chaque ville a sa page : parc immobilier, "
+                    "désordres qu’on y rencontre."),
+        fiches,
     )
 
 
@@ -1507,20 +1435,31 @@ def page_zones():
 
     # Un bloc par zone, dans l'ordre de ZONES, avec l'ancre que vise la
     # pastille correspondante de l'accueil.
+    # Deux colonnes par zone : l'identite a gauche (nom, departements), la
+    # description et les communes a droite.
+    #
+    # Les communes etaient des pastilles, une par ville : quatre-vingt-huit
+    # pastilles empilees faisaient seize cents pixels de haut pour une liste
+    # de noms. En texte courant elles tiennent en trois lignes, restent
+    # lisibles par les moteurs, et la page redevient parcourable.
     blocs = []
     for z in ZONES:
         nombre = len(z["departements"])
         blocs.append("""        <div class="zone-bloc" id="%s">
-          <div class="zone__titre"><h3>%s</h3><span>%d département%s</span></div>
-          <ul class="zone-bloc__departements">%s</ul>
-          <p>%s</p>
-          <ul class="villes">%s</ul>
+          <div class="zone-bloc__tete">
+            <div class="zone__titre"><h3>%s</h3><span>%d département%s</span></div>
+            <ul class="zone-bloc__departements">%s</ul>
+          </div>
+          <div class="zone-bloc__corps">
+            <p>%s</p>
+            <p class="zone-bloc__communes"><strong>Principales communes :</strong> %s.</p>
+          </div>
         </div>""" % (
             z["cle"], z["nom"], nombre, "s" if nombre > 1 else "",
             "".join('<li>%s <span>%s</span></li>' % (nom, code)
                     for nom, code in z["departements"]),
             z["texte"],
-            "".join("<li>%s</li>" % v for v in z["villes"]),
+            ", ".join(z["villes"]),
         ))
 
     corps = """%s
