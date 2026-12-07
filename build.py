@@ -1973,7 +1973,7 @@ def page_mentions():
 
         <h2>Propriété intellectuelle</h2>
         <p>L’ensemble des contenus présents sur ce site — textes, photographies, vidéos, logos, éléments graphiques et mise en page — est la propriété de %(raison_sociale)s ou fait l’objet d’une autorisation d’utilisation. Toute reproduction, représentation, modification ou exploitation, totale ou partielle, sans autorisation écrite préalable est interdite et constituerait une contrefaçon au sens des articles L.335-2 et suivants du Code de la propriété intellectuelle.</p>
-        <p>Les photographies qui illustrent les articles de conseils proviennent de la banque d’images <a href="https://pixabay.com/" rel="noopener">Pixabay</a> et sont utilisées conformément à sa licence. Elles sont choisies à titre d’illustration et ne représentent ni un chantier, ni une réalisation du cabinet.</p>
+        <p>Les photographies qui illustrent les articles de conseils proviennent de la banque d’images <a href="https://unsplash.com/" rel="noopener">Unsplash</a> et sont utilisées conformément à sa licence. Elles sont choisies à titre d’illustration et ne représentent ni un chantier, ni une réalisation du cabinet.</p>
 
         <h2>Nature des informations diffusées</h2>
         <p>Les informations techniques publiées sur ce site ont une vocation informative générale. Elles ne constituent en aucun cas un avis technique personnalisé, un diagnostic ni une préconisation applicable à une situation particulière.</p>
