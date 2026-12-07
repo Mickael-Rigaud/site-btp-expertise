@@ -751,7 +751,7 @@ HERO = {
     "label": "Expertise indépendante &amp; conseil technique",
     "titre": "Expertise bâtiment &amp; <em>Assistance à Maîtrise d’Ouvrage</em>",
     "accroche": (
-        "Un regard technique indépendant pour comprendre votre bâtiment, "
+        "Un réseau d’experts indépendants pour comprendre votre bâtiment, "
         "sécuriser vos travaux et défendre vos intérêts."
     ),
     "action_expertise": "J’ai besoin d’une expertise",

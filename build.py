@@ -16,8 +16,9 @@ import re
 import shutil
 
 from carte_donnees import CARTE_VIEWBOX, CARTE_COMMUNES, CARTE_VILLES
-from carte_nord import (
-    CARTE_NORD_VIEWBOX, CARTE_NORD_DEPARTEMENTS, CARTE_NORD_VILLES)
+from carte_france import (
+    CARTE_FRANCE_VIEWBOX, CARTE_FRANCE_DEPARTEMENTS,
+    CARTE_FRANCE_REPERES, CARTE_FRANCE_ETIQUETTES)
 from contenu import (
     SITE, DESCRIPTION_COURTE, DESCRIPTION_PIED, PAIEMENT, IA, VILLES_06, VILLES_83, EXPERTISES, RAISONS,
     COMPETENCES, FAQ, TYPES_DEMANDE, BESOINS_DEMANDE, DEMANDES_PAR_BESOIN, PROBLEMATIQUES, TYPES_BIEN,
@@ -1188,6 +1189,109 @@ def page_reseau():
 
 
 # ---------------------------------------------------------------------------
+# Carte de France : les trois zones d'un seul coup d'œil
+# ---------------------------------------------------------------------------
+
+def carte_france():
+    """La France entière, les onze départements teintés.
+
+    C'est la seule carte du site qui réponde à « où intervenez-vous ? » sans
+    que le visiteur ait à faire le lien lui-même : les deux autres zooment,
+    l'une sur le 06 et le 83, l'autre sur l'Île-de-France et l'Oise. Sept cents
+    kilomètres les séparent, et seul un fond de France le montre.
+
+    Les étiquettes sont déportées dans le vide et reliées par un filet
+    (voir outils-carte-france.py) : à cette échelle, Nice, Cannes et Antibes
+    tiennent dans dix-sept pixels, et trois mots posés là seraient illisibles.
+
+    Les fiches de droite répondent à la carte : survoler l'une allume l'autre,
+    et le clic descend au bloc détaillé de la zone, plus bas sur la page.
+    """
+    formes = []
+    for code, nom, zone, trace in CARTE_FRANCE_DEPARTEMENTS:
+        if zone:
+            formes.append(
+                '<path class="dept-fr dept-fr--zone" data-zone="%s" d="%s">'
+                '<title>%s (%s)</title></path>' % (zone, trace, nom, code))
+        else:
+            formes.append('<path class="dept-fr" d="%s"/>' % trace)
+
+    reperes = []
+    for nom, zone, x, y in CARTE_FRANCE_REPERES:
+        reperes.append(
+            '<circle class="repere-fr" data-zone="%s" cx="%.1f" cy="%.1f" r="7"/>'
+            % (zone, x, y))
+
+    etiquettes = []
+    for texte, zone, px, py, tx, ty, align in CARTE_FRANCE_ETIQUETTES:
+        # Le filet s'arrête à six pixels du mot, sinon il vient le toucher.
+        fin = tx - 6 if align == "start" else tx + 6
+        etiquettes.append(
+            """<g class="etiquette-fr" data-zone="%s">
+        <line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>
+        <text x="%.1f" y="%.1f" style="text-anchor:%s">%s</text>
+      </g>""" % (zone, px, py, fin, ty, tx, ty, align, texte))
+
+    fiches = []
+    for z in ZONES:
+        nombre = len(z["departements"])
+        fiches.append(
+            """        <a class="ville-puce" data-zone="%s" href="#%s">
+          <span class="ville-puce__tete">
+            <span class="ville-puce__nom">%s</span>
+            <span class="ville-puce__cp">%d département%s</span>
+          </span>
+          <span class="ville-puce__plus">Voir le détail <span aria-hidden="true">&darr;</span></span>
+        </a>""" % (z["cle"], z["cle"], z["nom"], nombre,
+                   "s" if nombre > 1 else ""))
+
+    return """      <div class="carte-france" data-anim>
+        <div class="carte-france__plan">
+          <svg viewBox="%s" role="img"
+               aria-label="Carte de France : BTP Expertise intervient sur la Côte d’Azur (Nice, Cannes, Antibes), en Île-de-France et dans l’Oise">
+            <g class="departements-fr">
+%s
+            </g>
+            <g class="reperes-fr">
+%s
+            </g>
+            <g class="etiquettes-fr">
+%s
+            </g>
+          </svg>
+        </div>
+        <div class="carte-france__liens">
+%s
+        </div>
+      </div>
+""" % (
+        CARTE_FRANCE_VIEWBOX,
+        "\n".join("              " + f for f in formes),
+        "\n".join("              " + r for r in reperes),
+        "\n".join("              " + e for e in etiquettes),
+        "\n".join(fiches),
+    )
+
+
+def bloc_carte_france():
+    """La carte de France et son en-tête, en ouverture de la page zones."""
+    return """  <section class="section">
+    <div class="conteneur">
+    %s
+%s
+    </div>
+  </section>
+""" % (
+        entete_bloc("Où nous intervenons",
+                    "Trois zones, <em>onze départements</em>",
+                    "Le cabinet est implanté à Nice et intervient sur toute la Côte "
+                    "d’Azur. L’Île-de-France et l’Oise sont couvertes par un expert "
+                    "indépendant de notre réseau, implanté sur place."),
+        carte_france(),
+    )
+
+
+# ---------------------------------------------------------------------------
 # Carte interactive des zones d'intervention
 # ---------------------------------------------------------------------------
 
@@ -1273,82 +1377,6 @@ def carte_zones(lien=False):
         ('\n          <a class="bouton bouton--bleu zone-carte__bouton"'
          ' href="/zones-intervention/">Voir toutes les villes couvertes</a>')
         if lien else "",
-    )
-
-
-def carte_nord():
-    """Carte de l'Île-de-France et de l'Oise.
-
-    Une seule carte pour les deux zones : elles sont limitrophes — le
-    Val-d'Oise touche l'Oise — et le dessin le montre mieux que n'importe
-    quelle phrase. La teinte distingue l'une de l'autre.
-
-    Le tracé s'arrête au département, là où celui de la Côte d'Azur descend à
-    la commune : à 1 000 px de large, les communes de la petite couronne
-    seraient illisibles, et les deux zones en comptent près de 1 950. Le nom
-    de chaque département s'affiche au survol, par le <title> du tracé —
-    aucun script n'est nécessaire.
-    """
-    formes = []
-    for code, nom, zone, trace in CARTE_NORD_DEPARTEMENTS:
-        formes.append(
-            '<path class="departement departement--%s" d="%s">'
-            '<title>%s (%s)</title></path>' % (zone, trace, nom, code))
-
-    reperes = []
-    for nom, zone, x, y in CARTE_NORD_VILLES:
-        reperes.append(
-            # Rayons et décalage plus grands que sur la carte du sud : celle-ci
-            # est plus haute que large, donc affichée plus petite, et des
-            # valeurs identiques y deviendraient illisibles.
-            """<g class="repere repere--%s" transform="translate(%.1f %.1f)">
-        <circle class="repere__point" r="9"/>
-        <text class="repere__nom" x="0" y="-20">%s</text>
-      </g>""" % (zone, x, y, nom))
-
-    return """  <section class="section">
-    <div class="conteneur">
-    %s
-      <div class="zone-carte zone-carte--nord" data-anim>
-
-        <div class="zone-carte__plan">
-          <svg viewBox="%s" role="img" aria-label="Carte de l’Île-de-France et de l’Oise, zones d’intervention de BTP Expertise">
-            <g class="departements">
-%s
-            </g>
-            <g class="reperes">
-%s
-            </g>
-          </svg>
-        </div>
-
-        <div class="zone-carte__listes">
-          <div class="zone-dept zone-dept--idf">
-            <h3><span class="zone-dept__puce"></span> Île-de-France <span>8 départements</span></h3>
-            <p>Paris et la couronne, de Cergy à Meaux et de Versailles à Melun.</p>
-          </div>
-          <div class="zone-dept zone-dept--oise">
-            <h3><span class="zone-dept__puce"></span> Oise <span>60</span></h3>
-            <p>De Beauvais à Compiègne. La frange sud du département touche le
-            Val-d’Oise : Senlis et Chantilly sont plus près de Paris que bien
-            des communes de grande couronne.</p>
-          </div>
-          <p class="zone-carte__note">Survolez un département pour lire son nom.
-          Ces deux zones sont couvertes par un expert indépendant de notre
-          réseau, implanté sur place.</p>
-        </div>
-
-      </div>
-    </div>
-  </section>
-""" % (
-        entete_bloc("Au nord",
-                    "Île-de-France <em>&amp; Oise</em>",
-                    "Neuf départements d’un seul tenant, de l’Essonne à la vallée "
-                    "de l’Oise."),
-        CARTE_NORD_VIEWBOX,
-        "\n".join("              " + f for f in formes),
-        "\n".join("              " + r for r in reperes),
     )
 
 
@@ -1454,7 +1482,7 @@ def villes_prioritaires():
     /zones-intervention/ et les trois pages villes, ce qui les affaiblit
     mutuellement aux yeux des moteurs.
     """
-    return """  <section class="section">
+    return """  <section class="section section--gris">
     <div class="conteneur">
     %s
 %s
@@ -1499,6 +1527,8 @@ def page_zones():
 
 %s
 
+%s
+
   <section class="section">
     <div class="conteneur">
     %s
@@ -1508,10 +1538,6 @@ def page_zones():
       <p class="centre saut">Votre commune n’apparaît pas dans ces listes ? Elles ne retiennent que les principales : nous intervenons sur l’ensemble des départements cités. <a href="/contact/">Écrivez-nous</a> et nous vous dirons franchement si nous pouvons prendre la mission.</p>
     </div>
   </section>
-
-%s
-
-%s
 
   <section class="section section--gris">
     <div class="conteneur">
@@ -1540,15 +1566,18 @@ def page_zones():
                  "Trois zones d’intervention pour vos expertises et vos missions "
                  "d’assistance à maîtrise d’ouvrage.",
                  IMAGE_ZONES, "Expertise en bâtiment"),
+        # La France d'abord : elle situe les trois zones les unes par rapport
+        # aux autres. Les secteurs azuréens, eux, sont un zoom — ils viennent
+        # après, sans quoi la page s'ouvrait sur trois villes du 06 alors
+        # qu'elle annonce trois régions.
+        bloc_carte_france(),
         villes_prioritaires(),
-        entete_bloc("Nos zones d’intervention",
-                    "Trois zones, <em>onze départements</em>",
-                    "Le cabinet est implanté à Nice et intervient sur l’ensemble de la "
-                    "Côte d’Azur. L’Île-de-France et l’Oise sont couvertes par un "
-                    "expert indépendant de notre réseau, implanté sur place."),
+        entete_bloc("Le détail",
+                    "Département par <em>département</em>",
+                    "Les principales communes de chaque zone. Nous intervenons sur "
+                    "l’ensemble des départements cités, pas seulement sur les villes "
+                    "de ces listes."),
         "\n".join(blocs),
-        carte_zones(),
-        carte_nord(),
         entete_bloc("Sur le terrain",
                     "Les désordres que nous <em>rencontrons le plus</em>"),
         ARTICLES_PUBLIES[0]["slug"],

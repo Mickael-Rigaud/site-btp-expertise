@@ -2441,6 +2441,77 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 .ville-puce:hover .ville-puce__plus span,
 .ville-puce.est-active .ville-puce__plus span { transform: translateX(4px); }
 
+/* ---- Carte de France : les trois zones -----------------------------------
+   Meme grammaire que la carte des villes — fond gris muet, zones teintees,
+   noms en Montserrat cercles de blanc — mais a l'echelle du pays.
+
+   Les etiquettes sont deportees et reliees par un filet : a cette echelle,
+   Nice, Cannes et Antibes tiennent dans dix-sept unites de viewBox. Les
+   positions sont calculees dans outils-carte-france.py, pas ici. */
+.carte-france {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 290px);
+  gap: 48px;
+  align-items: center;
+  justify-content: center;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.carte-france__plan { min-width: 0; }
+.carte-france svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.dept-fr {
+  fill: #E8ECF1;
+  stroke: var(--blanc);
+  stroke-width: 1.2;
+}
+.dept-fr--zone {
+  fill: #7CD9FB;
+  transition: fill .25s ease;
+}
+.repere-fr {
+  fill: var(--bleu-nuit);
+  stroke: var(--blanc);
+  stroke-width: 2.5;
+  transition: fill .25s ease;
+}
+.etiquette-fr line {
+  stroke: #A7B0C0;
+  stroke-width: 2;
+  transition: stroke .25s ease;
+}
+.etiquette-fr text {
+  font-family: var(--titre);
+  font-size: 26px;
+  font-weight: 800;
+  fill: var(--bleu-nuit);
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: var(--blanc);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+/* La zone et sa fiche designent la meme chose : survoler l'une allume
+   l'autre. C'est [data-zone] qui les relie, et le meme script que pour la
+   carte des villes qui pose est-active. */
+.dept-fr--zone.est-active { fill: var(--orange); }
+.repere-fr.est-active { fill: var(--orange); }
+.etiquette-fr.est-active line { stroke: var(--orange); stroke-width: 3; }
+
+.carte-france__liens { display: flex; flex-direction: column; gap: 12px; }
+/* La fleche de ces fiches descend dans la page au lieu d'y mener : elle
+   glisse vers le bas, pas vers la droite comme celle des villes. */
+.carte-france .ville-puce:hover .ville-puce__plus span,
+.carte-france .ville-puce:focus-visible .ville-puce__plus span,
+.carte-france .ville-puce.est-active .ville-puce__plus span {
+  transform: translateY(3px);
+}
+
+@media (max-width: 860px) {
+  .carte-france { grid-template-columns: 1fr; gap: 26px; max-width: 560px; }
+}
+
 @media (max-width: 780px) {
   .carte-villes { grid-template-columns: 1fr; gap: 24px; }
   /* Pas de taille forcée ici : le texte est exprimé en unités du dessin, il

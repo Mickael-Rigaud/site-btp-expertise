@@ -723,32 +723,40 @@
     });
   }
 
-  /* ---- Carte des trois villes (page zones d'intervention) ----
-     La commune sur la carte et le bouton a cote designent la meme ville :
-     survoler l'un allume l'autre. Le clic mene a la page dans les deux cas,
-     c'est le lien HTML qui s'en charge, pas ce script. */
-  var carteVilles = document.querySelector(".carte-villes");
-  if (carteVilles) {
-    var cibles = [].slice.call(
-      carteVilles.querySelectorAll("[data-ville]"));
+  /* ---- Cartes a fiches laterales (page zones d'intervention) ----
+     Deux cartes fonctionnent pareil : celle des trois villes, ou la commune
+     et le bouton a cote designent la meme ville, et celle de France, ou les
+     departements teintes et la fiche designent la meme zone. Survoler l'un
+     allume l'autre. Le clic, lui, est affaire de lien HTML, pas de script.
 
-    var allumer = function (ville) {
+     Une page porte les deux : il faut donc les parcourir toutes, et la cle
+     qui relie le dessin a sa fiche change de nom d'une carte a l'autre. */
+  [[".carte-villes", "data-ville"],
+   [".carte-france", "data-zone"]].forEach(function (reglage) {
+    var selecteur = reglage[0], cle = reglage[1];
+
+    [].slice.call(document.querySelectorAll(selecteur)).forEach(function (carte) {
+      var cibles = [].slice.call(carte.querySelectorAll("[" + cle + "]"));
+      if (!cibles.length) return;
+
+      var allumer = function (valeur) {
+        cibles.forEach(function (c) {
+          c.classList.toggle("est-active", valeur !== null &&
+                             c.getAttribute(cle) === valeur);
+        });
+      };
+
       cibles.forEach(function (c) {
-        c.classList.toggle("est-active", ville !== null &&
-                           c.getAttribute("data-ville") === ville);
+        var valeur = c.getAttribute(cle);
+        var montrer = function () { allumer(valeur); };
+        var eteindre = function () { allumer(null); };
+        c.addEventListener("mouseenter", montrer);
+        c.addEventListener("focus", montrer);
+        c.addEventListener("mouseleave", eteindre);
+        c.addEventListener("blur", eteindre);
       });
-    };
-
-    cibles.forEach(function (c) {
-      var ville = c.getAttribute("data-ville");
-      var montrer = function () { allumer(ville); };
-      var eteindre = function () { allumer(null); };
-      c.addEventListener("mouseenter", montrer);
-      c.addEventListener("focus", montrer);
-      c.addEventListener("mouseleave", eteindre);
-      c.addEventListener("blur", eteindre);
     });
-  }
+  });
 })();
 
 /* Mesure d'audience sans cookie (12/10/2026).
