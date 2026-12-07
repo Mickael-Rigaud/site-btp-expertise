@@ -1,35 +1,49 @@
 # -*- coding: utf-8 -*-
-"""Cherche une photo libre de droit sur Pexels et l'installe dans le site.
+"""Cherche une photo libre de droit sur Pixabay et l'installe dans le site.
 
     python illustrer.py "fissure facade maison"
         montre les candidats, sans rien telecharger
 
-    python illustrer.py "fissure facade maison" --nom fissures-var --choix 2
+    python illustrer.py "cracked wall facade" --nom fissures-var --choix 2
         installe le candidat 2 sous site/assets/img/fissures-var.webp
 
 Options utiles :
     --ancrage centre|gauche|droite|haut|bas   ou recadrer (defaut : centre)
-    --largeur 1600 --hauteur 900              format vise
+    --largeur 1280 --hauteur 720              format vise
     --verticales                              cherche aussi les photos hautes
 
 Pourquoi deux temps, et non une seule commande qui prend la premiere photo :
 une illustration mal choisie se remarque plus qu'une absence d'illustration.
-Les candidats portent leur description, ce qui permet de choisir sur autre
+Les candidats portent leurs mots-cles, ce qui permet de choisir sur autre
 chose que le hasard du classement.
 
-LA CLE
-    pexels.ini a la racine du projet, hors depot :
+POURQUOI PIXABAY
+    Pexels a suspendu l'emission de nouvelles cles. Unsplash impose, par ses
+    conditions d'API, d'afficher l'image depuis ses propres serveurs et de
+    crediter l'auteur a chaque affichage : incompatible avec un site statique
+    qui heberge ses images. Pixabay autorise le telechargement sur son
+    serveur et n'exige aucune mention sous la photo.
 
-        [pexels]
+LA CLE
+    pixabay.ini a la racine du projet, hors depot :
+
+        [pixabay]
         cle = votre_cle
 
-    Elle se cree gratuitement sur https://www.pexels.com/api/
+    Elle s'affiche sur https://pixabay.com/api/docs/ une fois connecte.
 
 LA LICENCE
-    La licence Pexels autorise l'usage commercial et n'exige aucune mention.
-    Le script enregistre tout de meme l'auteur, l'adresse d'origine et la
-    licence dans site/assets/img/_sources.json : le jour ou une photo est
-    contestee, il faut pouvoir dire d'ou elle vient.
+    Usage commercial autorise, attribution non requise sous la photo. En
+    contrepartie de l'API gratuite, Pixabay demande que la provenance soit
+    indiquee quelque part : c'est fait dans les mentions legales du site.
+    Le script note en plus l'auteur et la page d'origine de chaque photo dans
+    site/assets/img/_sources.json — le jour ou une image est contestee, il
+    faut pouvoir dire d'ou elle vient.
+
+    Interdits par la licence, a verifier a l'oeil avant d'installer :
+    une marque ou un logo reconnaissable, une personne identifiable presentee
+    defavorablement, et tout usage trompeur — une photo d'illustration ne
+    doit jamais pouvoir passer pour un chantier du cabinet.
 """
 
 import configparser
@@ -43,8 +57,8 @@ import urllib.request
 RACINE = os.path.dirname(os.path.abspath(__file__))
 IMAGES = os.path.join(RACINE, "site", "assets", "img")
 SOURCES = os.path.join(IMAGES, "_sources.json")
-CONFIG = os.path.join(RACINE, "pexels.ini")
-API = "https://api.pexels.com/v1/search"
+CONFIG = os.path.join(RACINE, "pixabay.ini")
+API = "https://pixabay.com/api/"
 
 
 def sortie(message=""):
@@ -53,59 +67,69 @@ def sortie(message=""):
 
 def cle_api():
     if not os.path.exists(CONFIG):
-        sortie("Fichier pexels.ini absent a la racine du projet.")
-        sortie("Creez-le a partir de pexels.ini.exemple, avec une cle obtenue")
-        sortie("gratuitement sur https://www.pexels.com/api/")
+        sortie("Fichier pixabay.ini absent a la racine du projet.")
+        sortie("Creez-le a partir de pixabay.ini.exemple. La cle s'affiche sur")
+        sortie("https://pixabay.com/api/docs/ une fois connecte a Pixabay.")
         sys.exit(1)
     cp = configparser.ConfigParser()
     cp.read(CONFIG, encoding="utf-8")
     try:
-        cle = cp.get("pexels", "cle").strip()
+        cle = cp.get("pixabay", "cle").strip()
     except Exception:
         cle = ""
-    if not cle:
-        sortie("pexels.ini ne contient pas de cle utilisable.")
+    if not cle or cle.startswith("VOTRE"):
+        sortie("pixabay.ini ne contient pas de cle utilisable.")
         sys.exit(1)
     return cle
 
 
-def chercher(requete, cle, verticales=False, combien=12):
+def chercher(requete, cle, verticales=False, combien=15):
     params = {
-        "query": requete,
+        "key": cle,
+        "q": requete,
+        "image_type": "photo",
         "per_page": str(combien),
-        "locale": "fr-FR",
+        "safesearch": "true",
+        "lang": "fr",
     }
     if not verticales:
-        params["orientation"] = "landscape"
+        params["orientation"] = "horizontal"
+
     adresse = API + "?" + urllib.parse.urlencode(params)
-    demande = urllib.request.Request(adresse, headers={"Authorization": cle})
     try:
-        with urllib.request.urlopen(demande, timeout=30) as r:
-            return json.loads(r.read().decode("utf-8")).get("photos", [])
+        with urllib.request.urlopen(adresse, timeout=30) as r:
+            donnees = json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        if e.code == 401:
-            sortie("Pexels refuse la cle (401). Verifiez pexels.ini.")
+        if e.code == 400:
+            sortie("Pixabay refuse la requete (400) : cle invalide, le plus souvent.")
+        elif e.code == 429:
+            sortie("Trop de requetes (429). Attendez une minute.")
         else:
-            sortie("Pexels a repondu %s." % e.code)
+            sortie("Pixabay a repondu %s." % e.code)
         sys.exit(1)
     except Exception as erreur:
-        sortie("Pexels injoignable : %s" % erreur)
+        sortie("Pixabay injoignable : %s" % erreur)
         sys.exit(1)
 
+    # Une recherche en francais ne donne parfois rien : Pixabay indexe
+    # surtout en anglais. On le dit plutot que de rendre une liste vide.
+    return donnees.get("hits", []), donnees.get("totalHits", 0)
 
-def montrer(photos, requete):
+
+def montrer(photos, total, requete):
     if not photos:
         sortie("Aucune photo pour « %s »." % requete)
-        sortie("Essayez des mots plus concrets, et en anglais si besoin :")
-        sortie("Pexels indexe surtout en anglais.")
+        sortie()
+        sortie("Pixabay indexe surtout en anglais : essayez les memes mots")
+        sortie("traduits, et plus concrets. « reception de travaux » ne donne")
+        sortie("rien ; « construction site handover » donne quelque chose.")
         return
-    sortie("%d candidats pour « %s » :" % (len(photos), requete))
+    sortie("%d candidats montres sur %d trouves pour « %s » :" % (len(photos), total, requete))
     sortie()
     for i, p in enumerate(photos, 1):
-        description = (p.get("alt") or "").strip() or "(sans description)"
-        sortie("  %2d. %s" % (i, description[:86]))
-        sortie("      %sx%s, %s — %s" % (p["width"], p["height"],
-                                         p.get("photographer", "?"), p["url"]))
+        sortie("  %2d. %s" % (i, (p.get("tags") or "")[:86]))
+        sortie("      %sx%s, %s — %s" % (p["imageWidth"], p["imageHeight"],
+                                         p.get("user", "?"), p["pageURL"]))
     sortie()
     sortie("Pour en installer un :")
     sortie('  python illustrer.py "%s" --nom <nom-du-fichier> --choix <numero>' % requete)
@@ -141,7 +165,6 @@ def recadrer(image, largeur, hauteur, ancrage):
 
 
 def noter_source(nom, photo, requete):
-    """Garde la trace de la provenance, meme si la licence ne l'exige pas."""
     registre = {}
     if os.path.exists(SOURCES):
         try:
@@ -149,12 +172,11 @@ def noter_source(nom, photo, requete):
         except Exception:
             registre = {}
     registre[nom] = {
-        "source": "Pexels",
-        "licence": "Licence Pexels — usage commercial autorise, attribution non requise",
-        "auteur": photo.get("photographer"),
-        "page_auteur": photo.get("photographer_url"),
-        "page_photo": photo.get("url"),
-        "description": photo.get("alt"),
+        "source": "Pixabay",
+        "licence": "Licence Pixabay — usage commercial autorise, attribution non requise",
+        "auteur": photo.get("user"),
+        "page_photo": photo.get("pageURL"),
+        "mots_cles": photo.get("tags"),
         "recherche": requete,
     }
     io.open(SOURCES, "w", encoding="utf-8").write(
@@ -164,7 +186,9 @@ def noter_source(nom, photo, requete):
 def installer(photo, nom, largeur, hauteur, ancrage, requete):
     from PIL import Image
 
-    adresse = photo["src"].get("original") or photo["src"]["large2x"]
+    # largeImageURL fait 1280 px de large au plus avec l'acces standard.
+    # Viser plus haut reviendrait a agrandir une image, donc a la flouter.
+    adresse = photo.get("largeImageURL") or photo["webformatURL"]
     sortie("Telechargement : %s" % adresse)
     demande = urllib.request.Request(adresse, headers={"User-Agent": "BTP-Expertise"})
     with urllib.request.urlopen(demande, timeout=60) as r:
@@ -178,6 +202,12 @@ def installer(photo, nom, largeur, hauteur, ancrage, requete):
     try:
         image = Image.open(temporaire).convert("RGB")
         sortie("  source  : %sx%s, %.0f Ko" % (image.width, image.height, len(brut) / 1024))
+        if image.width < largeur:
+            sortie("  ATTENTION : la source fait %s px de large, moins que les %s"
+                   % (image.width, largeur))
+            sortie("  demandes. L'image serait agrandie, donc floue. Choisissez")
+            sortie("  une autre photo, ou reduisez --largeur.")
+            return 1
         image = recadrer(image, largeur, hauteur, ancrage)
         destination = os.path.join(IMAGES, nom + ".webp")
         image.save(destination, "WEBP", quality=82, method=6)
@@ -189,12 +219,13 @@ def installer(photo, nom, largeur, hauteur, ancrage, requete):
     sortie("  fichier   : site/assets/img/%s.webp" % nom)
     if poids > 350:
         sortie("  ATTENTION : au-dela de 350 Ko, la page devient lente.")
-        sortie("  Reduisez la largeur, ou choisissez une photo moins chargee.")
+        sortie("  Choisissez une photo moins chargee en details.")
 
     noter_source(nom + ".webp", photo, requete)
     sortie("  provenance notee dans site/assets/img/_sources.json")
     sortie()
     sortie('Dans l\'article : "image": "%s.webp",' % nom)
+    return 0
 
 
 def argument(nom, defaut=None):
@@ -207,7 +238,6 @@ def argument(nom, defaut=None):
 
 def main():
     mots = [a for a in sys.argv[1:] if not a.startswith("--")]
-    # Les valeurs d'option ne sont pas la requete.
     for opt in ("--nom", "--choix", "--ancrage", "--largeur", "--hauteur"):
         v = argument(opt)
         if v in mots:
@@ -218,13 +248,13 @@ def main():
         sortie(__doc__.strip())
         return 1
 
-    photos = chercher(requete, cle_api(), verticales="--verticales" in sys.argv)
+    photos, total = chercher(requete, cle_api(), verticales="--verticales" in sys.argv)
 
     choix = argument("--choix")
     nom = argument("--nom")
 
     if not choix:
-        montrer(photos, requete)
+        montrer(photos, total, requete)
         return 0
 
     if not nom:
@@ -232,18 +262,16 @@ def main():
         return 1
 
     try:
-        index = int(choix)
-        photo = photos[index - 1]
+        photo = photos[int(choix) - 1]
     except (ValueError, IndexError):
         sortie("Choix invalide : il y a %d candidats." % len(photos))
         return 1
 
-    installer(photo, nom.replace(".webp", ""),
-              int(argument("--largeur", 1600)),
-              int(argument("--hauteur", 900)),
-              argument("--ancrage", "centre"),
-              requete)
-    return 0
+    return installer(photo, nom.replace(".webp", ""),
+                     int(argument("--largeur", 1280)),
+                     int(argument("--hauteur", 720)),
+                     argument("--ancrage", "centre"),
+                     requete)
 
 
 if __name__ == "__main__":
