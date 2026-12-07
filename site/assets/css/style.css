@@ -3253,3 +3253,17 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 @media (max-width: 1023px) {
   .villes-prioritaires { grid-template-columns: 1fr; gap: 20px; }
 }
+
+/* Avertissement au pied d'un article de conseils. Discret mais lisible : il
+   doit se voir sans concurrencer le texte, et c'est lui qui porte la mention
+   d'assistance par IA la ou le lecteur se trouve. */
+.article__avertissement {
+  margin: 34px 0 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--gris-bord);
+  background: var(--gris-fond);
+  border-radius: 0 8px 8px 0;
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--texte-clair);
+}

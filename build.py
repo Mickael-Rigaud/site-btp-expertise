@@ -1687,6 +1687,11 @@ def page_article(art):
       <div class="article">
         <p class="article__meta">Publié le %s — BTP Expertise</p>
         %s
+        <p class="article__avertissement">Article d’information générale,
+        rédigé avec l’assistance d’un outil d’intelligence artificielle.
+        Il ne tient pas compte de votre situation particulière et ne constitue ni un
+        avis technique, ni un conseil personnalisé : seule une visite permet de
+        se prononcer sur un bâtiment.</p>
         <div class="saut centre">
           <a class="bouton" href="/contact/">Demander une expertise fissures</a>
         </div>
@@ -1990,7 +1995,8 @@ def page_mentions():
         <ul class="liste-check">
           %(ia_jamais)s
         </ul>
-        <p>Toute production assistée par un outil d’intelligence artificielle est <strong>relue, corrigée et validée par l’expert</strong> avant transmission. L’analyse technique, les conclusions et les préconisations demeurent le fait d’un professionnel identifié, seul responsable du contenu du rapport qu’il signe.</p>
+        <p>Toute production assistée par un outil d’intelligence artificielle <strong>et destinée à un client</strong> est relue, corrigée et validée par l’expert avant transmission. L’analyse technique, les conclusions et les préconisations demeurent le fait d’un professionnel identifié, seul responsable du contenu du rapport qu’il signe.</p>
+          <p>Les <strong>articles de conseils</strong> publiés sur ce site sont rédigés avec l’assistance d’un outil d’intelligence artificielle. Ils ont une vocation d’information générale, ne tiennent pas compte d’une situation particulière et ne constituent ni un avis technique, ni un conseil personnalisé.</p>
         <p>Les informations transmises à ces outils le sont dans le cadre de contrats professionnels excluant leur réutilisation à des fins d’entraînement de modèles. Vous pouvez demander à tout moment qu’aucun outil d’intelligence artificielle ne soit employé dans le traitement de votre dossier, en écrivant à <a href="mailto:%(email)s">%(email)s</a>.</p>
 
         <h2>Médiation de la consommation</h2>

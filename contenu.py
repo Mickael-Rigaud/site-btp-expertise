@@ -1204,7 +1204,8 @@ IA = {
         "(orthographe, structure, cohérence des constats) ;",
         "le classement et la synthèse des pièces reçues dans un dossier "
         "(courriers, devis, photographies, procès-verbaux) ;",
-        "la préparation de courriers et de comptes rendus.",
+        "la préparation de courriers et de comptes rendus ;",
+        "la rédaction des articles de conseils publiés sur ce site.",
     ],
     "jamais": [
         "l’analyse technique des désordres et la détermination de leurs causes ;",
