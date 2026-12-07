@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 
 ARTICLE = {
-    "brouillon": True,
-
     "slug": "visite-expert-assurance-preparer-sinistre",
 
     "titre": ("L’expert de l’assurance vient chez vous : comment préparer "
