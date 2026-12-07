@@ -138,7 +138,21 @@ def main():
         return 1
     sortie("  controle passe")
 
-    # ---- 4. La mise en ligne ---------------------------------------------
+    # ---- 4. Le depot, AVANT la mise en ligne -----------------------------
+    # publier.py pose lui-meme un commit de rattrapage quand l'arbre est sale.
+    # En enregistrant d'abord, c'est notre message qui reste, et son filet ne
+    # trouve plus rien a faire.
+    lancer("git", "add", "-A")
+    message = ("Article : %s\n\n"
+               "Publie automatiquement par publier_article.py.\n"
+               "Redige avec l'assistance d'un outil d'intelligence artificielle,\n"
+               "comme les mentions legales du site le declarent.\n\n"
+               "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+               % titre_de(chemin))
+    ok, journal = lancer("git", "commit", "-m", message)
+    sortie("  enregistre dans git" if ok else "  rien a enregistrer dans git")
+
+    # ---- 5. La mise en ligne ---------------------------------------------
     ok, journal = lancer(sys.executable, "publier.py")
     if not ok:
         # Le site est deja regenere avec l'article : le remettre en brouillon
@@ -151,19 +165,6 @@ def main():
         return 1
     envoyes = re.search(r"(\d+) fichier\(s\) publie", journal)
     sortie("  mis en ligne, %s fichier(s)" % (envoyes.group(1) if envoyes else "?"))
-
-    # ---- 5. Le depot ------------------------------------------------------
-    # publier.py pose deja un commit de rattrapage si l'arbre est sale ; on
-    # lui donne d'abord un vrai message.
-    lancer("git", "add", "-A")
-    message = ("Article : %s\n\n"
-               "Publie automatiquement par publier_article.py.\n"
-               "Redige avec l'assistance d'un outil d'intelligence artificielle,\n"
-               "comme les mentions legales du site le declarent.\n\n"
-               "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
-               % titre_de(chemin))
-    ok, journal = lancer("git", "commit", "-m", message)
-    sortie("  enregistre dans git" if ok else "  rien a enregistrer dans git")
 
     sortie()
     sortie("Article en ligne : https://btpexpertise.fr/conseils/")
