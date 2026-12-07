@@ -1,0 +1,10 @@
+; Cle d'acces a la banque de photos Pexels, pour illustrer les articles.
+;
+; Elle se cree gratuitement, en deux minutes, sur :
+;     https://www.pexels.com/api/
+;
+; Copiez ce fichier sous le nom « pexels.ini », a cote, et remplacez la
+; valeur. pexels.ini n'est PAS dans le depot : le depot est public.
+
+[pexels]
+cle = VOTRE_CLE_PEXELS
