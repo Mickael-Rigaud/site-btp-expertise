@@ -10,15 +10,26 @@ ancien — l'ordre vient de la date écrite dans le fichier, pas de son nom.
 
 ## Le rythme mensuel
 
-Le **1er de chaque mois vers 9h**, un rappel arrive sur
-`contact.btpexpertiseriviera@gmail.com`. Le déroulé est toujours le même :
+Le **1er de chaque mois vers 9h**, une tâche programmée écrit l'article,
+l'illustre et **le met en ligne elle-même**. Le déroulé :
 
-1. **L'article du mois est déposé ici**, en brouillon, par Claude.
-2. **Vous le relisez**, Mickael valide.
-3. **Vous supprimez la ligne `"brouillon": True,`** en haut du fichier.
-4. `python build.py` puis `python publier.py`.
+1. Elle cherche un sujet d'actualité dans le 06 et le 83.
+2. Elle télécharge une photo libre de droit sur Unsplash (`illustrer.py`).
+3. Elle écrit l'article ici, en brouillon, puis **se relit**.
+4. Elle lance `python publier_article.py`, qui retire le brouillon, régénère
+   le site, le contrôle, enregistre dans git et met en ligne.
+5. Elle vous laisse un compte rendu avec l'adresse de l'article.
 
-Rien n'est jamais publié sans cette validation.
+**Il n'y a plus de validation humaine avant publication.** C'est un choix
+assumé : les mentions légales du site le déclarent, et chaque article porte
+en pied de page la mention qu'il est rédigé avec l'assistance d'une IA.
+
+Le **5 du mois**, une seconde tâche vérifie que l'article est bien en ligne,
+et le publie si la première s'est interrompue — typiquement parce que
+l'application était fermée le 1er.
+
+Vous gardez évidemment la main : un article publié se retire en remettant
+`"brouillon": True,` puis en republiant (voir plus bas).
 
 ---
 
@@ -35,9 +46,10 @@ liste des conseils, pas de mention dans le plan du site. Il reste sur votre
 ordinateur, même si vous publiez d'autres modifications entre-temps.
 
 C'est ce qui permet de publier une correction de tarif un 3 du mois sans
-emmener au passage un article que personne n'a relu.
+emmener au passage un article encore en cours d'écriture.
 
-Pour mettre l'article en ligne, **supprimez cette ligne**. C'est tout.
+Pour mettre l'article en ligne, **supprimez cette ligne** — c'est ce que fait
+`publier_article.py`. Pour l'en retirer, remettez-la et republiez.
 
 ---
 

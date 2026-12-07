@@ -16,7 +16,7 @@ ARTICLE = {
     "titre_court": "Après une inondation : les dégâts différés",
     "date": "2026-12-07",
     "date_affichee": "7 décembre 2026",
-    "image": "comp-infiltrations.webp",
+    "image": "inondations-var-degats-differes.webp",
     "resume": (
         "Trente et une communes du Var ont été reconnues en état de catastrophe "
         "naturelle après les inondations d’octobre. L’eau est partie, mais une "
