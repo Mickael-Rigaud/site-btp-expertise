@@ -16,7 +16,7 @@ ARTICLE = {
     "titre_court": "Fissures et retrait-gonflement des argiles en PACA",
     "date": "2026-02-23",
     "date_affichee": "23 février 2026",
-    "image": "Fissure-maison-PACA.webp",
+    "image": "article-fissures-argiles.webp",
     "image_secondaire": "Secheresse-sols-PACA.webp",
     "meta_description": (
         "Sécheresse et retrait-gonflement des argiles : pourquoi les fissures se multiplient "

@@ -16,7 +16,7 @@ ARTICLE = {
     "titre_court": "Expertise avant achat : ce qu’il faut vérifier",
     "date": "2026-08-18",
     "date_affichee": "18 août 2026",
-    "image": "Expertise-avant-achat-immobilier-1.webp",
+    "image": "article-avant-achat.webp",
     "resume": (
         "Fissures, humidité, toiture, électricité, extensions non déclarées : les points "
         "qu’un expert examine avant un compromis, et ce que la découverte d’un défaut "

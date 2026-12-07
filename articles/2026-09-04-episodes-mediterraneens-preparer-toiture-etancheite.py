@@ -16,7 +16,7 @@ ARTICLE = {
     "titre_court": "Étanchéité : se préparer aux pluies d’automne",
     "date": "2026-09-04",
     "date_affichee": "4 septembre 2026",
-    "image": "conseil-etancheite.webp",
+    "image": "article-toiture-etancheite.webp",
     "resume": (
         "L’automne 2026 s’annonce plus humide que la normale sur le pourtour "
         "méditerranéen. Les semaines qui viennent sont le bon moment pour vérifier "

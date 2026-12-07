@@ -16,7 +16,7 @@ ARTICLE = {
     "titre_court": "Réception de travaux : le rôle des réserves",
     "date": "2026-08-11",
     "date_affichee": "11 août 2026",
-    "image": "Reception-des-travaux.webp",
+    "image": "article-reception-travaux.webp",
     "resume": (
         "La réception est l’acte juridique le plus important de votre chantier. Elle "
         "déclenche les garanties légales — et ferme la porte à tout ce que vous n’avez "
