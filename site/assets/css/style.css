@@ -305,7 +305,7 @@ li { margin-bottom: .4em; }
   margin-top: 3em;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
 }
-.hero__zones span {
+.hero__zones span, .hero__zones a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -319,8 +319,14 @@ li { margin-bottom: .4em; }
   font-weight: 600;
   color: var(--blanc);
   letter-spacing: .02em;
+  transition: background var(--transition), border-color var(--transition);
 }
-.hero__zones span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--bleu); }
+.hero__zones span::before, .hero__zones a::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--bleu); }
+.hero__zones a:hover, .hero__zones a:focus-visible {
+  background: rgba(255, 255, 255, .2);
+  border-color: rgba(255, 255, 255, .42);
+  color: var(--blanc);
+}
 
 /* ---------- Bandeau des pages internes ---------- */
 .banniere {
@@ -775,7 +781,28 @@ li { margin-bottom: .4em; }
 .appel__actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 1.6em; }
 
 /* ---------- Zones d'intervention ---------- */
-.zones { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: var(--largeur); margin: 0 auto; }
+/* Les trois zones sont empilées, pas mises en colonnes : chacune porte un
+   paragraphe et une liste de communes, et aucune ne doit sembler secondaire. */
+.zones { display: grid; grid-template-columns: 1fr; gap: 0; max-width: var(--largeur); margin: 0 auto; }
+.zone-bloc { padding: 34px 0; border-top: 1px solid var(--gris-bord); scroll-margin-top: 110px; }
+.zone-bloc:first-child { border-top: 0; padding-top: 0; }
+.zone-bloc > p { max-width: 70ch; }
+
+.zone-bloc__departements {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 0; list-style: none; margin: 0 0 1.1em;
+}
+.zone-bloc__departements li {
+  margin: 0;
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: var(--bleu-nuit);
+  color: rgba(255, 255, 255, .9);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.zone-bloc__departements li span { color: var(--bleu); font-weight: 800; }
 .zone__titre { display: flex; align-items: baseline; gap: 10px; margin-bottom: .8em; }
 .zone__titre h3 { margin: 0; font-weight: 800; text-transform: uppercase; }
 .zone__titre span { font-weight: 800; color: var(--orange); font-size: 1.2rem; }
@@ -1105,7 +1132,6 @@ li { margin-bottom: .4em; }
   .grille--2, .grille--3, .grille--4, .grille--5 { grid-template-columns: 1fr; }
   .duo { grid-template-columns: 1fr; gap: 32px; }
   .duo--inverse .duo__media { order: 0; }
-  .zones { grid-template-columns: 1fr; gap: 32px; }
   .champ--duo { grid-template-columns: 1fr; gap: 0; }
   .formulaire { padding: 26px 22px; }
   .carte-article { grid-template-columns: 1fr; }
@@ -2083,6 +2109,21 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 .reseau__profils .liste-check { margin: 0; }
 
 .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+
+/* Titre de zone dans la liste des départements : il occupe toute la largeur
+   de la grille pour que les cases qui suivent lui appartiennent visiblement. */
+.cases__zone {
+  grid-column: 1 / -1;
+  margin: 10px 0 2px;
+  font-family: var(--titre);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.cases__zone:first-child { margin-top: 0; }
+
 .champ .case {
   display: flex;
   align-items: center;
@@ -2202,6 +2243,39 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 .commune--06 { fill: #7CD9FB; }
 .commune--83 { fill: #FFC073; }
 .commune:hover { fill: var(--bleu-nuit); }
+
+/* ---- Carte du nord : au département, pas à la commune ----
+   Portrait là où celle de la Côte d'Azur est en paysage : on lui laisse donc
+   moins de largeur et on borne sa hauteur, sinon elle écrase la page. */
+.zone-carte--nord { grid-template-columns: 1fr 1fr; }
+.zone-carte--nord .zone-carte__plan svg {
+  width: auto;
+  max-width: 100%;
+  max-height: 560px;
+  margin: 0 auto;
+}
+.departement {
+  stroke: var(--blanc);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  transition: fill .18s ease;
+}
+.departement--ile-de-france { fill: #7CD9FB; }
+.departement--oise { fill: #324A6D; }
+.departement:hover { fill: var(--orange); }
+
+/* Cette carte n'a pas de script : les noms de villes sont donc toujours
+   lisibles, et non révélés au survol comme sur celle de la Côte d'Azur.
+   Sur l'Oise, en bleu nuit, le point et le texte passent en blanc. */
+.zone-carte--nord .repere__onde { display: none; }
+.zone-carte--nord .repere__nom {
+  opacity: 1;
+  stroke: var(--blanc);
+  stroke-width: 7;
+  font-size: 26px;
+}
+.zone-carte--nord .repere--oise .repere__point { fill: var(--blanc); }
+.zone-carte--nord .repere--oise .repere__nom { fill: var(--blanc); stroke: #324A6D; }
 
 /* Toute commune répond au clic, pas seulement les douze qui portent un point.
    Sur téléphone, où il n'y a pas de survol, c'est le seul moyen d'afficher un
@@ -2477,6 +2551,9 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 .zone-dept__puce { width: 13px; height: 13px; border-radius: 4px; flex: none; }
 .zone-dept--06 .zone-dept__puce { background: #7CD9FB; }
 .zone-dept--83 .zone-dept__puce { background: #FFC073; }
+.zone-dept--idf .zone-dept__puce { background: #7CD9FB; }
+.zone-dept--oise .zone-dept__puce { background: #324A6D; }
+.zone-dept--idf p, .zone-dept--oise p { margin: 0; font-size: .93rem; color: var(--texte-clair); }
 
 .zone-dept__villes {
   list-style: none;

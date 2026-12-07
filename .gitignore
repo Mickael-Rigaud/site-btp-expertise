@@ -28,3 +28,6 @@ identite/anim/_*.png
 # Les PNG que ffmpeg assemble, un dossier par scenario :
 # « rendu.py frames » et « rendu-loupe.py <scenario> frames ».
 identite/anim/frames*/
+
+# Page de revue des changements, regeneree a la demande : pas une source.
+revue/

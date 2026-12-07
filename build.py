@@ -16,6 +16,8 @@ import re
 import shutil
 
 from carte_donnees import CARTE_VIEWBOX, CARTE_COMMUNES, CARTE_VILLES
+from carte_nord import (
+    CARTE_NORD_VIEWBOX, CARTE_NORD_DEPARTEMENTS, CARTE_NORD_VILLES)
 from contenu import (
     SITE, DESCRIPTION_COURTE, DESCRIPTION_PIED, PAIEMENT, IA, VILLES_06, VILLES_83, EXPERTISES, RAISONS,
     COMPETENCES, FAQ, TYPES_DEMANDE, BESOINS_DEMANDE, DEMANDES_PAR_BESOIN, PROBLEMATIQUES, TYPES_BIEN,
@@ -26,6 +28,7 @@ from contenu import (
     PARCOURS, PARCOURS_TITRE, PARCOURS_CHAPO, PARCOURS_PIED,
     HONORAIRES_MENTION, AMO_MENTION, HONORAIRES_ACCUEIL,
     RESEAU_CHAPO, RESEAU_PROFILS, RESEAU_DEPARTEMENTS, RESEAU_EXPERIENCE,
+    ZONES, ZONES_PHRASE, ZONES_LISTE, TOUS_DEPARTEMENTS, TOUTES_VILLES,
 )
 
 # Les articles marqués "brouillon" ne sont ni générés, ni listés, ni annoncés
@@ -41,12 +44,17 @@ ADRESSE_COMPLETE = "%s, %s %s" % (SITE["adresse_rue"], SITE["adresse_cp"], SITE[
 
 # Ce que le pied de page annonce à la place de l'adresse : le cabinet se
 # déplace, il ne reçoit pas.
-ZONE_PIED = "Nice — Alpes-Maritimes (06) et Var (83)"
+ZONE_PIED = "Basés à Nice — %s" % ZONES_LISTE
 
 LOGO = "logo-btp-expertise-v2.webp"
 ICONE = "icone-v2-512.webp"
 ICONE_TOUCH = "icone-v2-180.webp"
 IMAGE_CTA = "Expertise-batiment-PACA.webp"
+
+# Bannière de la page Zones. Elle montrait « Ville-de-Nice.webp », qui n'est
+# ni Nice ni même la France, et qui ne pouvait de toute façon plus illustrer
+# trois zones. Image neutre en attendant la reprise des visuels.
+IMAGE_ZONES = "honoraires-devis.webp"
 
 
 # ---------------------------------------------------------------------------
@@ -238,7 +246,7 @@ def bandeau_appel(titre=None, texte=None):
         <a class="bouton bouton--contour bouton--appel" href="tel:%s">Appelez-nous</a>
       </div>
     </div>
-  </section>""" % (img(IMAGE_CTA, "Expertise en bâtiment en région PACA", largeur=1920, hauteur=1080),
+  </section>""" % (img(IMAGE_CTA, "Expertise en bâtiment", largeur=1920, hauteur=1080),
                    titre, texte, SITE["telephone_lien"])
 
 
@@ -258,7 +266,7 @@ def pied():
       </ul>
     </div>
     <div class="pied__bas">
-      <span>&copy; 2026 BTP Expertise — Expertise bâtiment et assistance à maîtrise d’ouvrage, Alpes-Maritimes et Var.</span>
+      <span>&copy; 2026 BTP Expertise — Expertise bâtiment et assistance à maîtrise d’ouvrage, %s.</span>
       <ul>
         <li><a href="/mentions-legales/">Mentions légales</a></li>
         <li><a href="/conditions-generales-de-vente/">CGV</a></li>
@@ -277,6 +285,7 @@ def pied():
         SITE["email"], SITE["email"],
         SITE["horaires"],
         "\n".join('        <li><a href="%s">%s</a></li>' % (u, t) for t, u in NAV_PIED),
+        ZONES_LISTE,
     )
 
 
@@ -316,10 +325,14 @@ def jsonld_cabinet():
             "latitude": SITE["latitude"],
             "longitude": SITE["longitude"],
         },
+        # Les trois zones, leurs onze départements et les communes citées sur
+        # le site. C'est ce champ, et non l'adresse du siège, qui dit à Google
+        # où le cabinet intervient.
         "areaServed": (
-            [{"@type": "AdministrativeArea", "name": "Alpes-Maritimes (06)"},
-             {"@type": "AdministrativeArea", "name": "Var (83)"}]
-            + [{"@type": "City", "name": v.split(" – ")[0]} for v in VILLES_06 + VILLES_83]
+            [{"@type": "AdministrativeArea", "name": z["nom"]} for z in ZONES]
+            + [{"@type": "AdministrativeArea", "name": "%s (%s)" % (nom, code)}
+               for nom, code in TOUS_DEPARTEMENTS]
+            + [{"@type": "City", "name": v.split(" – ")[0]} for v in TOUTES_VILLES]
         ),
         "knowsAbout": [
             "Expertise bâtiment", "Fissures et désordres structurels",
@@ -555,6 +568,18 @@ def parcours_double():
        PARCOURS_PIED[0], PARCOURS_PIED[1])
 
 
+def zones_hero():
+    """Les trois zones, sous le titre de l'accueil.
+
+    Elles y remplacent la liste de villes azuréennes : la première chose
+    qu'un visiteur doit comprendre, c'est qu'il y a trois zones et laquelle
+    est la sienne. Le détail des communes est sur la page Zones.
+    """
+    return "\n".join(
+        '        <a href="/zones-intervention/#%s">%s</a>' % (z["cle"], z["nom"])
+        for z in ZONES)
+
+
 def page_accueil():
     besoins = "\n".join("""        <article class="besoin besoin--%s" data-anim>
           <span class="besoin__intitule">%s</span>
@@ -627,7 +652,7 @@ def page_accueil():
         <a class="bouton bouton--bleu" href="/amo/">%s</a>
       </div>
       <div class="hero__zones">
-        <span>Nice</span><span>Cannes</span><span>Antibes</span><span>Toulon</span><span>Fréjus</span><span>Draguignan</span>
+%s
       </div>
     </div>
   </section>
@@ -700,6 +725,7 @@ def page_accueil():
 """ % (
         HERO["label"], HERO["titre"], HERO["accroche"],
         HERO["action_expertise"], HERO["action_amo"],
+        zones_hero(),
         entete_bloc("Expertise bâtiment &amp; AMO",
                     "Cinq missions pour <em>sécuriser</em> votre projet",
                     "Expertise bâtiment et assistance à maîtrise d’ouvrage pour particuliers et professionnels"),
@@ -729,8 +755,10 @@ def page_accueil():
     PAGES.append(page(
         "",
         "Expert bâtiment Nice, Cannes, Antibes | BTP Expertise",
+        # Le titre garde l'ancrage azuréen, qui est celui sur lequel le site
+        # est référencé ; la description nomme les trois zones.
         "Expert en bâtiment à Nice, Cannes et Antibes : fissures, humidité, "
-        "malfaçons, réception de travaux dans le 06 et le 83.",
+        "malfaçons, réception de travaux. Aussi en Île-de-France et dans l’Oise.",
         corps, "/",
         prechargement='<link rel="preload" as="image" href="/assets/img/BTP-Expertise-RIviera-Nice.webp">',
     ))
@@ -750,7 +778,7 @@ def page_qui_sommes_nous():
         <div class="duo__media">%s</div>
         <div class="duo__texte">
           <h2>Une expertise issue du terrain</h2>
-          <p>BTP Expertise est un cabinet d’expertise en bâtiment et d’Assistance à Maîtrise d’Ouvrage (AMO), basé à Nice. Nous accompagnons particuliers et professionnels dans l’analyse des désordres du bâtiment ainsi que dans la sécurisation de leurs projets de travaux sur l’ensemble de la Côte d’Azur et plus largement en région Provence-Alpes-Côte d’Azur.</p>
+          <p>BTP Expertise est un cabinet d’expertise en bâtiment et d’Assistance à Maîtrise d’Ouvrage (AMO), basé à Nice. Nous accompagnons particuliers et professionnels dans l’analyse des désordres du bâtiment ainsi que dans la sécurisation de leurs projets de travaux sur la Côte d’Azur, en Île-de-France et dans l’Oise.</p>
           <p>Le cabinet a été fondé par <strong>%s</strong>, expert en bâtiment issu du terrain et entrepreneur expérimenté dans le secteur de la rénovation.</p>
           <p>Titulaire de formations professionnelles en électricité, plomberie et maçonnerie, il a créé et dirigé une entreprise de rénovation tous corps d’état. Cette expérience opérationnelle lui a permis d’intervenir sur des projets faisant appel à de nombreux corps de métier et de développer une connaissance concrète des techniques de mise en œuvre, des problématiques de chantier, des malfaçons et des désordres pouvant affecter un bâtiment.</p>
           <p>Cette expérience du terrain constitue aujourd’hui le socle de l’approche de BTP Expertise : <strong>observer, comprendre et analyser avant de préconiser</strong>.</p>
@@ -797,9 +825,10 @@ def page_qui_sommes_nous():
         banniere("Qui sommes-nous ?",
                  "Un cabinet d’expertise en bâtiment et d’assistance à maîtrise "
                     "d’ouvrage indépendant, au service des "
-                 "particuliers et des professionnels des Alpes-Maritimes et du Var.",
+                 "particuliers et des professionnels, sur la Côte d’Azur, en Île-de-France "
+                 "et dans l’Oise.",
                  "BTP-Expertise-Riviera-Antibes.webp",
-                 "Le cabinet BTP Expertise sur la Côte d’Azur"),
+                 "Le cabinet BTP Expertise"),
         img("Expertise-batiment-a-Antibes-et-Nice.webp",
             "Expertise en bâtiment à Nice et Antibes", largeur=760, hauteur=507),
         SITE["fondateur"],
@@ -882,7 +911,7 @@ def page_expertises():
 """ % (
         banniere("Nos expertises",
                  "Dix missions pour comprendre, constater et défendre vos intérêts.",
-                 "15.webp", "Expertise en bâtiment dans les Alpes-Maritimes et le Var"),
+                 "15.webp", "Expertise en bâtiment"),
         entete_bloc("Expertise bâtiment",
                     "Comprendre, constater, <em>préconiser</em>",
                     "Fissures, humidité, malfaçons, plomberie, électricité, litiges, réception "
@@ -902,7 +931,7 @@ def page_expertises():
                       "name": e["titre"].replace("&amp;", "&"),
                       "description": e["resume"],
                       "url": SITE["url"] + "/expertises/#" + e["id"],
-                      "areaServed": ["Alpes-Maritimes", "Var"],
+                      "areaServed": [z["nom"] for z in ZONES],
                       "provider": {"@id": SITE["url"] + "/#cabinet"}}}
             for i, e in enumerate(EXPERTISES, 1)
         ],
@@ -976,11 +1005,11 @@ def page_amo():
 """ % (
         banniere(AMO_TITRE, AMO_ACCROCHE,
                  "Expertise-batiment-PACA.webp",
-                 "Assistance à maîtrise d’ouvrage par BTP Expertise en région PACA"),
+                 "Assistance à maîtrise d’ouvrage par BTP Expertise"),
         entete_bloc("Nos missions",
                     "Vous accompagner à <em>chaque étape</em> de votre projet",
-                    "Assistance à maîtrise d’ouvrage à Nice, Cannes, Antibes et dans tout "
-                    "le Var : de la définition du besoin à la réception des travaux, nous "
+                    "Assistance à maîtrise d’ouvrage %s : de la définition du besoin "
+                    "à la réception des travaux, nous " % ZONES_PHRASE +
                     "vous apportons un regard technique indépendant pour décider en "
                     "connaissance de cause."),
         missions,
@@ -1010,9 +1039,17 @@ def page_reseau():
     fil = [("Rejoignez-nous", None)]
 
     profils = "\n".join('          <li>%s</li>' % p for p in RESEAU_PROFILS)
-    departements = "\n".join(
-        """              <label class="case"><input type="checkbox" name="Departements" value="%s"> <span>%s</span></label>"""
-        % (d, d) for d in RESEAU_DEPARTEMENTS)
+    # Les départements sont présentés par zone : le titre de zone occupe toute
+    # la largeur de la grille, les cases se rangent dessous.
+    lignes_dept = []
+    for zone, departements_zone in RESEAU_DEPARTEMENTS:
+        lignes_dept.append(
+            """              <p class="cases__zone">%s</p>""" % zone)
+        for d in departements_zone:
+            lignes_dept.append(
+                """              <label class="case"><input type="checkbox" name="Departements" value="%s"> <span>%s</span></label>"""
+                % (d, d))
+    departements = "\n".join(lignes_dept)
     experience = "\n".join('              <option value="%s">%s</option>' % (e, e)
                            for e in RESEAU_EXPERIENCE)
 
@@ -1123,9 +1160,10 @@ def page_reseau():
   </section>
 """ % (
         banniere("Rejoignez-nous",
-                 "Un réseau de professionnels indépendants du bâtiment sur la Côte d’Azur.",
+                 "Un réseau de professionnels indépendants du bâtiment, "
+                 "sur la Côte d’Azur, en Île-de-France et dans l’Oise.",
                  "BTP-Expertise-Riviera-Antibes.webp",
-                 "Professionnels du bâtiment sur la Côte d’Azur"),
+                 "Professionnels du bâtiment"),
         entete_bloc("Notre réseau",
                     "Rejoignez le réseau <em>BTP Expertise</em>"),
         RESEAU_CHAPO,
@@ -1143,8 +1181,8 @@ def page_reseau():
     PAGES.append(page(
         "rejoignez-nous",
         "Rejoignez notre réseau de professionnels | BTP Expertise",
-        "BTP Expertise développe un réseau de professionnels indépendants du bâtiment "
-        "dans les Alpes-Maritimes et le Var : experts, ingénieurs, thermiciens, spécialistes.",
+        "BTP Expertise recrute des professionnels indépendants du bâtiment sur la "
+        "Côte d’Azur, en Île-de-France et dans l’Oise : experts, ingénieurs, thermiciens.",
         corps, "/rejoignez-nous/", fil=fil,
     ))
 
@@ -1213,16 +1251,19 @@ def carte_zones(lien=False):
             </ul>
           </div>
           <p class="zone-carte__note">Survolez une commune pour la situer. Le cabinet
-          intervient sur l’ensemble des deux départements.</p>%s
+          intervient sur l’ensemble des deux départements, et par ailleurs
+          <a href="/zones-intervention/#ile-de-france">en Île-de-France</a> et
+          <a href="/zones-intervention/#oise">dans l’Oise</a>.</p>%s
         </div>
 
       </div>
     </div>
   </section>
 """ % (
-        entete_bloc("Zones d’intervention",
-                    "Alpes-Maritimes <em>&amp; Var</em>",
-                    "Deux départements, %d communes couvertes, de Menton à Saint-Cyr-sur-Mer."
+        entete_bloc("Notre zone historique",
+                    "Côte d’Azur <em>— Alpes-Maritimes &amp; Var</em>",
+                    "Deux départements, %d communes couvertes, de Menton à "
+                    "Saint-Cyr-sur-Mer. C’est l’une de nos trois zones."
                     % len(CARTE_COMMUNES)),
         CARTE_VIEWBOX,
         "\n".join("              " + c for c in communes),
@@ -1232,6 +1273,82 @@ def carte_zones(lien=False):
         ('\n          <a class="bouton bouton--bleu zone-carte__bouton"'
          ' href="/zones-intervention/">Voir toutes les villes couvertes</a>')
         if lien else "",
+    )
+
+
+def carte_nord():
+    """Carte de l'Île-de-France et de l'Oise.
+
+    Une seule carte pour les deux zones : elles sont limitrophes — le
+    Val-d'Oise touche l'Oise — et le dessin le montre mieux que n'importe
+    quelle phrase. La teinte distingue l'une de l'autre.
+
+    Le tracé s'arrête au département, là où celui de la Côte d'Azur descend à
+    la commune : à 1 000 px de large, les communes de la petite couronne
+    seraient illisibles, et les deux zones en comptent près de 1 950. Le nom
+    de chaque département s'affiche au survol, par le <title> du tracé —
+    aucun script n'est nécessaire.
+    """
+    formes = []
+    for code, nom, zone, trace in CARTE_NORD_DEPARTEMENTS:
+        formes.append(
+            '<path class="departement departement--%s" d="%s">'
+            '<title>%s (%s)</title></path>' % (zone, trace, nom, code))
+
+    reperes = []
+    for nom, zone, x, y in CARTE_NORD_VILLES:
+        reperes.append(
+            # Rayons et décalage plus grands que sur la carte du sud : celle-ci
+            # est plus haute que large, donc affichée plus petite, et des
+            # valeurs identiques y deviendraient illisibles.
+            """<g class="repere repere--%s" transform="translate(%.1f %.1f)">
+        <circle class="repere__point" r="9"/>
+        <text class="repere__nom" x="0" y="-20">%s</text>
+      </g>""" % (zone, x, y, nom))
+
+    return """  <section class="section">
+    <div class="conteneur">
+    %s
+      <div class="zone-carte zone-carte--nord" data-anim>
+
+        <div class="zone-carte__plan">
+          <svg viewBox="%s" role="img" aria-label="Carte de l’Île-de-France et de l’Oise, zones d’intervention de BTP Expertise">
+            <g class="departements">
+%s
+            </g>
+            <g class="reperes">
+%s
+            </g>
+          </svg>
+        </div>
+
+        <div class="zone-carte__listes">
+          <div class="zone-dept zone-dept--idf">
+            <h3><span class="zone-dept__puce"></span> Île-de-France <span>8 départements</span></h3>
+            <p>Paris et la couronne, de Cergy à Meaux et de Versailles à Melun.</p>
+          </div>
+          <div class="zone-dept zone-dept--oise">
+            <h3><span class="zone-dept__puce"></span> Oise <span>60</span></h3>
+            <p>De Beauvais à Compiègne. La frange sud du département touche le
+            Val-d’Oise : Senlis et Chantilly sont plus près de Paris que bien
+            des communes de grande couronne.</p>
+          </div>
+          <p class="zone-carte__note">Survolez un département pour lire son nom.
+          Ces deux zones sont couvertes par un expert indépendant de notre
+          réseau, implanté sur place.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+""" % (
+        entete_bloc("Au nord",
+                    "Île-de-France <em>&amp; Oise</em>",
+                    "Neuf départements d’un seul tenant, de l’Essonne à la vallée "
+                    "de l’Oise."),
+        CARTE_NORD_VIEWBOX,
+        "\n".join("              " + f for f in formes),
+        "\n".join("              " + r for r in reperes),
     )
 
 
@@ -1346,10 +1463,9 @@ def villes_prioritaires():
 """ % (
         entete_bloc("Nos secteurs principaux",
                     "Nice, Cannes <em>et Antibes</em>",
-                    "Le cabinet intervient sur l’ensemble des Alpes-Maritimes et du Var, "
-                    "avec une présence quotidienne sur ces trois villes. "
-                    "Cliquez sur une ville pour découvrir son parc immobilier "
-                    "et les désordres qu’on y rencontre."),
+                    "Le cabinet est implanté sur la Côte d’Azur et y a une présence "
+                    "quotidienne. Cliquez sur une ville pour découvrir son parc "
+                    "immobilier et les désordres qu’on y rencontre."),
         carte_villes(),
     )
 
@@ -1361,6 +1477,24 @@ def villes_prioritaires():
 def page_zones():
     fil = [("Zones d’intervention", None)]
 
+    # Un bloc par zone, dans l'ordre de ZONES, avec l'ancre que vise la
+    # pastille correspondante de l'accueil.
+    blocs = []
+    for z in ZONES:
+        nombre = len(z["departements"])
+        blocs.append("""        <div class="zone-bloc" id="%s">
+          <div class="zone__titre"><h3>%s</h3><span>%d département%s</span></div>
+          <ul class="zone-bloc__departements">%s</ul>
+          <p>%s</p>
+          <ul class="villes">%s</ul>
+        </div>""" % (
+            z["cle"], z["nom"], nombre, "s" if nombre > 1 else "",
+            "".join('<li>%s <span>%s</span></li>' % (nom, code)
+                    for nom, code in z["departements"]),
+            z["texte"],
+            "".join("<li>%s</li>" % v for v in z["villes"]),
+        ))
+
     corps = """%s
 
 %s
@@ -1369,37 +1503,32 @@ def page_zones():
     <div class="conteneur">
     %s
       <div class="zones">
-        <div>
-          <div class="zone__titre"><h3>Alpes-Maritimes</h3><span>06</span></div>
-          <p>De Menton à Théoule-sur-Mer, littoral et moyen pays : copropriétés du bord de mer, villas des collines, maisons de village et constructions récentes de la technopole.</p>
-          <ul class="villes">%s</ul>
-        </div>
-        <div>
-          <div class="zone__titre"><h3>Var</h3><span>83</span></div>
-          <p>De Saint-Raphaël à Saint-Cyr-sur-Mer, en passant par le centre Var : maisons individuelles, lotissements des années 70-90 particulièrement exposés au retrait-gonflement des argiles, et résidences secondaires.</p>
-          <ul class="villes">%s</ul>
-        </div>
+%s
       </div>
-      <p class="centre saut">Votre commune n’apparaît pas dans cette liste ? Nous intervenons plus largement en région Provence-Alpes-Côte d’Azur. <a href="/contact/">Contactez-nous</a> pour vérifier notre disponibilité sur votre secteur.</p>
+      <p class="centre saut">Votre commune n’apparaît pas dans ces listes ? Elles ne retiennent que les principales : nous intervenons sur l’ensemble des départements cités. <a href="/contact/">Écrivez-nous</a> et nous vous dirons franchement si nous pouvons prendre la mission.</p>
     </div>
   </section>
+
+%s
+
+%s
 
   <section class="section section--gris">
     <div class="conteneur">
     %s
       <div class="grille grille--3">
         <article class="carte">
-          <h3>Fissures et sécheresse</h3>
-          <p>Le retrait-gonflement des sols argileux touche fortement les maisons individuelles du Var et de l’arrière-pays niçois. Les épisodes de sécheresse de 2022 et 2023 ont multiplié les sinistres.</p>
+          <h3>Fissures et mouvements de sol</h3>
+          <p>Le retrait-gonflement des argiles frappe aussi bien les maisons du Var que celles de la banlieue parisienne. S’y ajoutent, au nord, un sous-sol de gypse et d’anciennes carrières souterraines qui provoquent des désordres d’une tout autre nature.</p>
           <a class="carte__lien" href="/conseils/%s/">Lire notre analyse</a>
         </article>
         <article class="carte">
-          <h3>Infiltrations en bord de mer</h3>
-          <p>Embruns, vents violents et fortes pluies méditerranéennes mettent à l’épreuve les terrasses, toitures-terrasses et menuiseries du littoral azuréen et varois.</p>
+          <h3>Infiltrations et étanchéité</h3>
+          <p>Pluies méditerranéennes et embruns sur le littoral ; crues de l’Oise et du Thérain, toitures-terrasses des immeubles d’après-guerre au nord. Même eau, mêmes conséquences : elle finit toujours par descendre quelque part.</p>
         </article>
         <article class="carte">
           <h3>Malfaçons en rénovation</h3>
-          <p>La forte activité de rénovation sur la Côte d’Azur s’accompagne de chantiers mal exécutés. Un contrôle indépendant avant réception protège vos garanties.</p>
+          <p>Partout où l’on rénove vite, on rénove parfois mal. Un contrôle indépendant avant la réception coûte peu et protège vos garanties — après une réception sans réserves, la charge de la preuve change de camp.</p>
         </article>
       </div>
     </div>
@@ -1407,20 +1536,21 @@ def page_zones():
 
 %s
 """ % (
-        banniere("Expert bâtiment dans le Var et les Alpes-Maritimes",
-                 "Le cabinet se déplace sur l’ensemble des deux départements pour vos expertises et "
-                 "vos missions d’assistance à maîtrise d’ouvrage.",
-                 "Ville-de-Nice.webp", "Vue de la ville de Nice"),
+        banniere("Expert bâtiment : Côte d’Azur, Île-de-France, Oise",
+                 "Trois zones d’intervention pour vos expertises et vos missions "
+                 "d’assistance à maîtrise d’ouvrage.",
+                 IMAGE_ZONES, "Expertise en bâtiment"),
         villes_prioritaires(),
-        entete_bloc("Deux départements",
-                    "Le 06 et le 83, <em>sans exception</em>",
-                    "Basés à Nice, nous intervenons quotidiennement sur le littoral comme dans "
-                    "l’arrière-pays. Les désordres évolutifs — fissures qui s’aggravent, infiltrations "
-                    "actives — sont traités en priorité."),
-        "".join("<li>%s</li>" % v for v in VILLES_06),
-        "".join("<li>%s</li>" % v for v in VILLES_83),
+        entete_bloc("Nos zones d’intervention",
+                    "Trois zones, <em>onze départements</em>",
+                    "Le cabinet est implanté à Nice et intervient sur l’ensemble de la "
+                    "Côte d’Azur. L’Île-de-France et l’Oise sont couvertes par un "
+                    "expert indépendant de notre réseau, implanté sur place."),
+        "\n".join(blocs),
+        carte_zones(),
+        carte_nord(),
         entete_bloc("Sur le terrain",
-                    "Les désordres les plus <em>fréquents</em> ici"),
+                    "Les désordres que nous <em>rencontrons le plus</em>"),
         ARTICLES_PUBLIES[0]["slug"],
         bandeau_appel(
             "Une question sur votre secteur ?",
@@ -1430,9 +1560,9 @@ def page_zones():
 
     PAGES.append(page(
         "zones-intervention",
-        "Expert bâtiment Nice, Cannes, Antibes, Var | BTP Expertise",
-        "Expertise en bâtiment à Nice, Cannes, Antibes, Grasse, Toulon, Hyères, Fréjus, Draguignan et "
-        "dans toutes les communes du 06 et du 83.",
+        "Expert bâtiment : Côte d’Azur, Île-de-France, Oise | BTP Expertise",
+        "Expertise en bâtiment sur la Côte d’Azur (06, 83), en Île-de-France et dans "
+        "l’Oise : Nice, Cannes, Antibes, Toulon, Paris, Versailles, Beauvais, Compiègne.",
         corps, "/zones-intervention/", fil=fil,
     ))
 
@@ -1616,7 +1746,7 @@ def page_faq():
         "faq",
         "FAQ — Expertise en bâtiment | BTP Expertise",
         "Quand faire appel à un expert en bâtiment ? Quelle différence avec un expert d’assurance ? "
-        "Nos réponses pour le Var et les Alpes-Maritimes.",
+        "Nos réponses pour la Côte d’Azur, l’Île-de-France et l’Oise.",
         corps, "/faq/", jsonld=faq_jsonld, fil=fil,
     ))
 
@@ -1642,11 +1772,11 @@ def page_conseils():
 %s
 """ % (
         banniere("Nos conseils", "Comprendre les désordres du bâtiment.",
-                 "Reception-de-travaux-Antibes.webp", "Réception de travaux sur la Côte d’Azur"),
+                 "Reception-de-travaux-Antibes.webp", "Réception de travaux"),
         entete_bloc("Nos conseils",
                     "Comprendre les <em>désordres du bâtiment</em>",
-                    "Analyses techniques et repères pratiques pour les propriétaires des "
-                    "Alpes-Maritimes et du Var."),
+                    "Analyses techniques et repères pratiques pour les propriétaires, "
+                    "%s." % ZONES_PHRASE),
         cartes,
         bandeau_appel(),
     )
@@ -2010,7 +2140,7 @@ def page_mentions():
   </section>
 """ % {
         "banniere": banniere("Mentions légales", "Informations légales relatives au site btpexpertise.fr.",
-                             "12.webp", "Côte d’Azur"),
+                             "12.webp", "BTP Expertise"),
         "date_maj": LEGAL["date_maj"],
         "raison_sociale": LEGAL["raison_sociale"],
         "forme_juridique": LEGAL["forme_juridique"],
@@ -2116,7 +2246,7 @@ def page_confidentialite():
 """ % {
         "banniere": banniere("Politique de confidentialité",
                              "Traitement de vos données personnelles sur btpexpertise.fr.",
-                             "12.webp", "Côte d’Azur"),
+                             "12.webp", "BTP Expertise"),
         "date_maj": LEGAL["date_maj"],
         "domaine": SITE["domaine"],
         "raison_sociale": LEGAL["raison_sociale"],
@@ -2158,7 +2288,7 @@ def page_cgv():
         <p>Le cabinet exerce une <strong>obligation de moyens</strong> et non de résultat. Il ne garantit aucune issue favorable à une procédure amiable ou judiciaire.</p>
 
         <h2>Article 3 — Tarifs et conditions de paiement</h2>
-        <p>Les prix figurent sur la lettre de mission ou le devis, exprimés en euros. Sauf stipulation contraire, ils s’entendent frais de déplacement inclus dans les Alpes-Maritimes et le Var ; toute intervention hors de cette zone fait l’objet d’un complément indiqué au devis.</p>
+        <p>Les prix figurent sur la lettre de mission ou le devis, exprimés en euros. Sauf stipulation contraire, ils s’entendent frais de déplacement inclus dans nos trois zones d’intervention — Côte d’Azur, Île-de-France et Oise ; toute intervention hors de ces zones fait l’objet d’un complément indiqué au devis.</p>
         <p>Le règlement s’effectue en deux temps : un <strong>acompte</strong> à la validation de la mission, qui déclenche la programmation de l’intervention, et le <strong>solde</strong> à la remise du rapport. Les paiements s’effectuent par virement bancaire ou en ligne depuis la page <a href="/reglement/">Règlement de votre dossier</a>.</p>
         <p>Le rapport n’est remis qu’après encaissement complet du prix convenu.</p>
 
@@ -2218,7 +2348,7 @@ def page_cgv():
 """ % {
         "banniere": banniere("Conditions générales de vente",
                              "Le cadre contractuel de nos missions d’expertise et d’AMO.",
-                             "12.webp", "Côte d’Azur"),
+                             "12.webp", "BTP Expertise"),
         "date_maj": LEGAL["date_maj"],
         "raison_sociale": LEGAL["raison_sociale"],
         "forme_juridique": LEGAL["forme_juridique"],
@@ -2480,19 +2610,20 @@ def page_404():
       <h2>Que souhaitez-vous faire ?</h2>
       <div class="grille grille--3 saut">
         <a class="carte carte--gris" href="/expertises/"><h3>Nos expertises</h3><p>Les cinq missions du cabinet.</p></a>
-        <a class="carte carte--gris" href="/zones-intervention/"><h3>Zones d’intervention</h3><p>Alpes-Maritimes et Var.</p></a>
+        <a class="carte carte--gris" href="/zones-intervention/"><h3>Zones d’intervention</h3><p>%s.</p></a>
         <a class="carte carte--gris" href="/contact/"><h3>Demander une étude</h3><p>Réponse sous 24 à 48 heures ouvrées.</p></a>
       </div>
     </div>
   </section>
-""" % banniere("Cette page n’existe pas",
-               "La page que vous cherchez a peut-être été déplacée, ou l’adresse comporte une erreur.",
-               "12.webp", "Côte d’Azur")
+""" % (banniere("Cette page n’existe pas",
+                "La page que vous cherchez a peut-être été déplacée, ou l’adresse comporte une erreur.",
+                "12.webp", "BTP Expertise"),
+       ZONES_LISTE)
 
     html = GABARIT.format(
         titre="Page introuvable | BTP Expertise",
         description="La page demandée n’existe pas sur btpexpertise.fr. Retrouvez nos expertises en "
-                    "bâtiment dans les Alpes-Maritimes et le Var.",
+                    "bâtiment %s." % ZONES_PHRASE,
         canonique=SITE["url"] + "/404.html",
         lat=SITE["latitude"], lon=SITE["longitude"],
         og_type="website",

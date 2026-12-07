@@ -92,10 +92,7 @@ SITE = {
     # reservation. Aucun service exterieur.
 }
 
-DESCRIPTION_PIED = (
-    "Cabinet d’expertise en bâtiment &amp; d’Assistance à Maîtrise d’Ouvrage, "
-    "dans les Alpes-Maritimes et le Var."
-)
+# DESCRIPTION_PIED est définie plus bas, après ZONES : elle nomme les zones.
 
 DESCRIPTION_COURTE = (
     "BTP Expertise est un cabinet d’expertise en bâtiment &amp; d’Assistance à Maîtrise "
@@ -125,6 +122,110 @@ VILLES_83 = [
     "Le Lavandou", "Cavalaire-sur-Mer", "Ollioules", "Cogolin", "Le Muy",
     "Roquebrune-sur-Argens", "La Crau", "Saint-Cyr-sur-Mer",
 ]
+
+VILLES_IDF = [
+    "Paris", "Boulogne-Billancourt", "Neuilly-sur-Seine", "Versailles",
+    "Saint-Maur-des-Fossés", "Vincennes", "Montreuil", "Nanterre",
+    "Rueil-Malmaison", "Issy-les-Moulineaux", "Levallois-Perret", "Colombes",
+    "Asnières-sur-Seine", "Saint-Denis", "Créteil", "Vitry-sur-Seine",
+    "Argenteuil", "Cergy", "Sartrouville", "Meaux",
+    "Évry-Courcouronnes", "Nogent-sur-Marne",
+]
+
+VILLES_60 = [
+    "Beauvais", "Compiègne", "Creil", "Senlis", "Chantilly", "Noyon",
+    "Clermont", "Méru", "Nogent-sur-Oise", "Montataire", "Crépy-en-Valois",
+    "Pont-Sainte-Maxence", "Liancourt", "Gouvieux", "Lamorlaye",
+    "Chaumont-en-Vexin", "Villers-Saint-Paul", "Verneuil-en-Halatte",
+    "Estrées-Saint-Denis", "Grandvilliers", "Breteuil", "Ribécourt-Dreslincourt",
+]
+
+# ---------------------------------------------------------------------------
+# Les trois zones
+# ---------------------------------------------------------------------------
+# Le site parle de trois zones, jamais d'une seule. Tout ce qui nommait
+# « les Alpes-Maritimes et le Var » est désormais construit à partir d'ici :
+# pied de page, descriptions, données structurées, page Zones.
+#
+# « avec_prep » porte la préposition parce qu'elle change d'une zone à
+# l'autre — sur la Côte d'Azur, en Île-de-France, dans l'Oise — et qu'une
+# phrase assemblée sans elle sonne faux.
+#
+# Le cabinet est implanté à Nice. L'Île-de-France et l'Oise sont couvertes
+# par le réseau d'experts indépendants : les textes disent « nous
+# intervenons », jamais « nos experts » au pluriel, et ne promettent aucun
+# délai de rendez-vous hors Côte d'Azur.
+
+ZONES = [
+    {
+        "cle": "cote-azur",
+        "nom": "Côte d’Azur",
+        "avec_prep": "sur la Côte d’Azur",
+        "departements": [("Alpes-Maritimes", "06"), ("Var", "83")],
+        "villes": VILLES_06 + VILLES_83,
+        "texte": (
+            "De Menton à Saint-Cyr-sur-Mer : copropriétés du littoral, villas "
+            "des collines bâties en pente, maisons de village de l’arrière-pays "
+            "et lotissements des années 70-90 particulièrement exposés au "
+            "retrait-gonflement des argiles. Le littoral ajoute les embruns, les "
+            "vents violents et les pluies méditerranéennes, qui mettent à "
+            "l’épreuve terrasses, toitures-terrasses et menuiseries."
+        ),
+    },
+    {
+        "cle": "ile-de-france",
+        "nom": "Île-de-France",
+        "avec_prep": "en Île-de-France",
+        "departements": [
+            ("Paris", "75"), ("Seine-et-Marne", "77"), ("Yvelines", "78"),
+            ("Essonne", "91"), ("Hauts-de-Seine", "92"),
+            ("Seine-Saint-Denis", "93"), ("Val-de-Marne", "94"),
+            ("Val-d’Oise", "95"),
+        ],
+        "villes": VILLES_IDF,
+        "texte": (
+            "De Paris aux franges de la grande couronne : immeubles "
+            "haussmanniens à planchers bois et poutrelles métalliques, pavillons "
+            "en meulière de la première couronne, grands ensembles des années "
+            "60-70 et copropriétés dont les travaux arrivent tous en même temps. "
+            "Le sous-sol compte autant que le bâti — gypse à l’est, anciennes "
+            "carrières au sud, argiles sensibles sur une grande partie de la "
+            "petite couronne."
+        ),
+    },
+    {
+        "cle": "oise",
+        "nom": "Oise",
+        "avec_prep": "dans l’Oise",
+        "departements": [("Oise", "60")],
+        "villes": VILLES_60,
+        "texte": (
+            "De Beauvais à Compiègne, et toute la frange sud qui touche le "
+            "Val-d’Oise : bâti rural en pierre calcaire, brique et torchis, "
+            "maisons de bourg anciennes, anciennes carrières souterraines autour "
+            "de Creil, et des vallées — l’Oise, le Thérain, la Brèche — dont les "
+            "débordements laissent des désordres durables dans les maçonneries."
+        ),
+    },
+]
+
+# Formules dérivées, pour ne les écrire qu'une fois.
+ZONES_NOMS = [z["nom"] for z in ZONES]
+
+# « sur la Côte d'Azur, en Île-de-France et dans l'Oise »
+ZONES_PHRASE = (", ".join(z["avec_prep"] for z in ZONES[:-1])
+                + " et " + ZONES[-1]["avec_prep"])
+
+# « Côte d'Azur, Île-de-France et Oise »
+ZONES_LISTE = ", ".join(ZONES_NOMS[:-1]) + " et " + ZONES_NOMS[-1]
+
+TOUS_DEPARTEMENTS = [d for z in ZONES for d in z["departements"]]
+TOUTES_VILLES = [v for z in ZONES for v in z["villes"]]
+
+DESCRIPTION_PIED = (
+    "Cabinet d’expertise en bâtiment &amp; d’Assistance à Maîtrise d’Ouvrage, "
+    "%s." % ZONES_PHRASE
+)
 
 # ---------------------------------------------------------------------------
 # Villes prioritaires (§23) et référencement local (§24)
@@ -645,7 +746,9 @@ ETAPES = [
 # Le visiteur doit comprendre l'activité du cabinet en quelques secondes.
 
 HERO = {
-    "label": "Expertise indépendante &amp; conseil technique sur la Côte d’Azur",
+    # La géographie n'est plus dans le label : elle est portée juste en dessous
+    # par les trois zones, qui doivent se lire d'un coup d'œil.
+    "label": "Expertise indépendante &amp; conseil technique",
     "titre": "Expertise bâtiment &amp; <em>Assistance à Maîtrise d’Ouvrage</em>",
     "accroche": (
         "Un regard technique indépendant pour comprendre votre bâtiment, "
@@ -747,11 +850,16 @@ RESEAU_PROFILS = [
     "Autres spécialistes techniques",
 ]
 
-# Les deux seuls départements où le cabinet intervient. Proposer les autres
-# faisait candidater des experts hors zone, sans mission possible à la clé.
+# Les seuls départements où le cabinet intervient. Proposer les autres ferait
+# candidater des experts hors zone, sans mission possible à la clé.
+#
+# Groupés par zone : le candidat doit voir d'un coup d'œil qu'il y en a trois,
+# et le libellé du groupe est le nom que le reste du site donne à la zone.
+# La valeur envoyée reste le nom du département seul — le backoffice reçoit
+# donc la même chose qu'avant, en plus long.
 RESEAU_DEPARTEMENTS = [
-    "Alpes-Maritimes (06)",
-    "Var (83)",
+    (z["nom"], ["%s (%s)" % (nom, code) for nom, code in z["departements"]])
+    for z in ZONES
 ]
 
 RESEAU_EXPERIENCE = [
@@ -860,8 +968,10 @@ REASSURANCE = [
      "Un regard objectif au service des intérêts du client."),
     ("Analyse structurée",
      "Constats, photographies, analyses et préconisations selon la mission confiée."),
+    # La promesse porte sur le délai de réponse, pas sur le délai
+    # d'intervention : il n'est pas le même d'une zone à l'autre.
     ("Réactivité",
-     "Interventions sur Nice, Cannes, Antibes et plus largement sur la Côte d’Azur."),
+     "Une réponse à votre demande sous 24 à 48 heures ouvrées, %s." % ZONES_PHRASE),
 ]
 
 # ---------------------------------------------------------------------------
@@ -1025,11 +1135,15 @@ FAQ = [
      ["Non. L’expertise peut également intervenir en prévention, par exemple avant un achat "
       "immobilier, lors de la réception de travaux ou pour vérifier la conformité d’un "
       "chantier. Une analyse en amont permet souvent d’éviter des litiges coûteux."]),
-    ("Intervenez-vous dans le Var et les Alpes-Maritimes ?",
-     ["Oui. Le cabinet intervient sur l’ensemble des Alpes-Maritimes (06) et du Var (83), "
-      "de Menton à Saint-Cyr-sur-Mer, ainsi que plus largement en région "
-      "Provence-Alpes-Côte d’Azur. Nice, Cannes, Antibes, Grasse, Toulon, Hyères, Fréjus "
-      "ou Draguignan font partie de nos secteurs d’intervention habituels."]),
+    ("Dans quelles régions intervenez-vous ?",
+     ["Dans trois zones. Sur la <strong>Côte d’Azur</strong>, où le cabinet est "
+      "implanté : l’ensemble des Alpes-Maritimes (06) et du Var (83), de Menton à "
+      "Saint-Cyr-sur-Mer. En <strong>Île-de-France</strong>, sur les huit "
+      "départements. Et dans l’<strong>Oise</strong> (60).",
+      "L’Île-de-France et l’Oise sont couvertes par un expert indépendant de "
+      "notre réseau, implanté sur place. Si votre commune se situe en dehors de "
+      "ces trois zones, écrivez-nous : nous vous dirons franchement si nous "
+      "pouvons prendre la mission."]),
     ("Sous quel délai intervenez-vous ?",
      ["Nous revenons vers vous sous 24 à 48 heures ouvrées après réception de votre demande. "
       "Le délai de visite sur site dépend de la nature de la mission et de l’urgence de la "
