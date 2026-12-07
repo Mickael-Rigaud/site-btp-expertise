@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 
 ARTICLE = {
-    "brouillon": True,
-
     "slug": "evacuation-eaux-pluviales-avant-automne",
 
     "titre": ("Gouttières, descentes, regards : le parcours de l’eau que "
