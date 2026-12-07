@@ -1384,48 +1384,6 @@ def carte_zones(lien=False):
 # Villes prioritaires : Nice, Cannes, Antibes
 # ---------------------------------------------------------------------------
 
-def villes_prioritaires():
-    """Les trois villes qui ont leur propre page.
-
-    Le détail de chaque ville — désordres, quartiers, contexte — vit sur sa
-    propre page. Le répéter ici créait un doublon de contenu entre
-    /zones-intervention/ et les trois pages villes, ce qui les affaiblit
-    mutuellement aux yeux des moteurs.
-
-    Il y avait ici une carte de l’agglomération azuréenne. La carte de France,
-    en haut de la page, montre déjà la Côte d’Azur : celle-ci redisait la même
-    chose sur un tiers de hauteur d’écran. Restent les trois fiches, qui sont
-    les seuls liens du site vers ces pages — les retirer aussi les rendrait
-    orphelines.
-    """
-    fiches = "\n".join(
-        """        <a class="ville-puce" href="/expert-batiment-%s/">
-          <span class="ville-puce__tete">
-            <span class="ville-puce__nom">%s</span>
-            <span class="ville-puce__cp">%s</span>
-          </span>
-          <span class="ville-puce__plus">En savoir plus <span aria-hidden="true">&rarr;</span></span>
-        </a>""" % (v["slug"], v["nom"], v["cp"])
-        for v in VILLES_PRIORITAIRES)
-
-    return """  <section class="section section--gris">
-    <div class="conteneur">
-    %s
-      <div class="villes-fiches">
-%s
-      </div>
-    </div>
-  </section>
-""" % (
-        entete_bloc("Nos secteurs principaux",
-                    "Nice, Cannes <em>et Antibes</em>",
-                    "Le cabinet est implanté sur la Côte d’Azur et y a une présence "
-                    "quotidienne. Chaque ville a sa page : parc immobilier, "
-                    "désordres qu’on y rencontre."),
-        fiches,
-    )
-
-
 # ---------------------------------------------------------------------------
 # Zones d'intervention
 # ---------------------------------------------------------------------------
@@ -1466,9 +1424,7 @@ def page_zones():
 
 %s
 
-%s
-
-  <section class="section">
+  <section class="section section--gris">
     <div class="conteneur">
     %s
       <div class="zones">
@@ -1510,7 +1466,6 @@ def page_zones():
         # après, sans quoi la page s'ouvrait sur trois villes du 06 alors
         # qu'elle annonce trois régions.
         bloc_carte_france(),
-        villes_prioritaires(),
         entete_bloc("Le détail",
                     "Département par <em>département</em>",
                     "Les principales communes de chaque zone. Nous intervenons sur "

@@ -2371,16 +2371,7 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 /* ---- Petite carte des trois villes (page zones d'intervention) ----
    Volontairement distincte de la carte d'exploration de l'accueil : le fond
    est muet, seuls les trois repères réagissent et mènent à une page. */
-/* Les trois fiches villes, en rangee sous leur titre. La carte qui les
-   accompagnait a ete retiree : la carte de France, en haut de page, montre
-   deja la Cote d'Azur. */
-.villes-fiches {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 900px;
-  margin: 0 auto;
-}
+
 .ville-puce {
   display: flex;
   flex-direction: column;
@@ -2491,9 +2482,7 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
   .carte-france { grid-template-columns: 1fr; gap: 26px; max-width: 560px; }
 }
 
-@media (max-width: 780px) {
-  .villes-fiches { grid-template-columns: 1fr; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .ville-puce { transition: border-color .2s ease; }
   .ville-puce:hover, .ville-puce.est-active { transform: none; }
