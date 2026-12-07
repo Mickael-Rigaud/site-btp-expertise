@@ -11,6 +11,7 @@ pour le mettre en ligne.
 
 ARTICLE = {
     "slug": "fissures-maisons-paca-secheresse-argiles",
+    "zone": "cote-azur",
     "titre": ("Fissures dans les maisons en PACA : sécheresse et retrait-gonflement "
               "des argiles, un risque en forte hausse"),
     "titre_court": "Fissures et retrait-gonflement des argiles en PACA",

@@ -2,6 +2,7 @@
 
 ARTICLE = {
     "slug": "visite-expert-assurance-preparer-sinistre",
+    "zone": "cote-azur",
 
     "titre": ("L’expert de l’assurance vient chez vous : comment préparer "
               "la visite"),

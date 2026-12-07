@@ -16,6 +16,11 @@ ARTICLE = {
     # Uniquement des minuscules, des chiffres et des tirets.
     "slug": "titre-court-en-minuscules-avec-des-tirets",
 
+    # Zone d'intervention dont parle l'article : "cote-azur", "ile-de-france"
+    # ou "oise". Le site ne s'en sert pas ; elle sert a ne pas ecrire deux
+    # articles de suite sur la meme region.
+    "zone": "cote-azur",
+
     # Titre complet, affiché en haut de l'article
     "titre": "Le titre complet de l’article",
 

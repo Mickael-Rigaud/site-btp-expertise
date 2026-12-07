@@ -11,6 +11,7 @@ pour le mettre en ligne.
 
 ARTICLE = {
     "slug": "inondations-var-catastrophe-naturelle-desordres-differes",
+    "zone": "cote-azur",
     "titre": ("Après les inondations d’octobre dans le Var : déclarer, constater, "
               "et surveiller les dégâts qui apparaissent plus tard"),
     "titre_court": "Après une inondation : les dégâts différés",

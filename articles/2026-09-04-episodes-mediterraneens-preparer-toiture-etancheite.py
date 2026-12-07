@@ -11,6 +11,7 @@ pour le mettre en ligne.
 
 ARTICLE = {
     "slug": "episodes-mediterraneens-preparer-toiture-etancheite",
+    "zone": "cote-azur",
     "titre": ("Épisodes méditerranéens : vérifier son étanchéité "
               "avant les pluies d’automne"),
     "titre_court": "Étanchéité : se préparer aux pluies d’automne",

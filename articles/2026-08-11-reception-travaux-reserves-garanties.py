@@ -11,6 +11,7 @@ pour le mettre en ligne.
 
 ARTICLE = {
     "slug": "reception-travaux-reserves-garanties",
+    "zone": "cote-azur",
     "titre": ("Réception de travaux : pourquoi les réserves protègent "
               "vos garanties"),
     "titre_court": "Réception de travaux : le rôle des réserves",

@@ -2,6 +2,7 @@
 
 ARTICLE = {
     "slug": "evacuation-eaux-pluviales-avant-automne",
+    "zone": "cote-azur",
 
     "titre": ("Gouttières, descentes, regards : le parcours de l’eau que "
               "personne ne vérifie"),

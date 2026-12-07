@@ -2,6 +2,7 @@
 
 ARTICLE = {
     "slug": "acheter-en-copropriete-documents-a-lire",
+    "zone": "cote-azur",
 
     "titre": ("Acheter en copropriété : les documents qui en disent plus "
               "que la visite"),

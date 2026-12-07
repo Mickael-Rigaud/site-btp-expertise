@@ -2,6 +2,7 @@
 
 ARTICLE = {
     "slug": "commune-non-reconnue-catastrophe-naturelle",
+    "zone": "cote-azur",
 
     "titre": ("Votre commune n’est pas dans l’arrêté : ce que vous pouvez "
               "faire quand même"),

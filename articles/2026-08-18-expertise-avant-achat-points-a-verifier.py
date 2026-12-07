@@ -11,6 +11,7 @@ pour le mettre en ligne.
 
 ARTICLE = {
     "slug": "expertise-avant-achat-points-a-verifier",
+    "zone": "cote-azur",
     "titre": ("Expertise avant achat immobilier : les points à vérifier "
               "avant de signer"),
     "titre_court": "Expertise avant achat : ce qu’il faut vérifier",

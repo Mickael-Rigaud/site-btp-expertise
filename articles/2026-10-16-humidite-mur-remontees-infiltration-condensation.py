@@ -2,6 +2,7 @@
 
 ARTICLE = {
     "slug": "humidite-mur-remontees-infiltration-condensation",
+    "zone": "cote-azur",
 
     "titre": ("Une tache d’humidité sur un mur : trois causes possibles, "
               "trois réponses différentes"),

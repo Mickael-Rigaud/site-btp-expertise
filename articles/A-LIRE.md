@@ -68,6 +68,16 @@ jamais publié.
 
 ---
 
+## Le champ « zone »
+
+Chaque article indique la zone dont il parle : `"cote-azur"`, `"ile-de-france"`
+ou `"oise"`. Le site ne s'en sert pas — rien ne change sur la page. Il sert à la
+tâche qui écrit les articles : elle le lit pour ne pas traiter deux fois de
+suite la même région. Si vous écrivez un article à la main, remplissez-le quand
+même, sinon la rotation se dérègle.
+
+---
+
 ## Changer l'image
 
 Le champ `"image"` nomme un fichier de `site/assets/img/`. Pour en changer,
