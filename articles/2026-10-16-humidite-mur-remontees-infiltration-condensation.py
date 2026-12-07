@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 
 ARTICLE = {
-    "brouillon": True,
-
     "slug": "humidite-mur-remontees-infiltration-condensation",
 
     "titre": ("Une tache d’humidité sur un mur : trois causes possibles, "
