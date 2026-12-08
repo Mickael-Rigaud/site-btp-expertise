@@ -1807,7 +1807,11 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 }
 
 .voie { --teinte: var(--bleu-nuit); position: relative; }
-.voie--expertise { --teinte: #1B4C8C; }
+/* Le bleu clair du code couleur du site, comme le bouton du hero et le choix
+   du besoin sur la page de rendez-vous. Il a remplace le bleu marine #1B4C8C
+   du visuel d'origine le 2026-12-08, a la demande du client : la regle prime
+   sur le contraste un peu plus franc que donnait le marine sous les numeros. */
+.voie--expertise { --teinte: var(--bleu); }
 .voie--amo       { --teinte: var(--orange); }
 
 /* ---- En-tête de colonne ---- */
