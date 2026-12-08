@@ -127,6 +127,18 @@ def carte_conseil(a):
                  a["date_affichee"], a["titre"], a["resume"])
 
 
+def enumeration(morceaux):
+    """« a », « a et b », « a, b et c » — l'enumeration francaise.
+
+    Les virgules jusqu'a l'avant-dernier, puis « et ». Pas de virgule avant
+    le « et » : ce n'est pas l'usage en francais.
+    """
+    morceaux = list(morceaux)
+    if len(morceaux) < 2:
+        return "".join(morceaux)
+    return "%s et %s" % (", ".join(morceaux[:-1]), morceaux[-1])
+
+
 def entete_bloc(kicker, titre, chapo=None, gauche=False):
     """En-tete de section : petit intitule, titre, et chapo facultatif."""
     classe = "entete-bloc entete-bloc--gauche" if gauche else "entete-bloc"
@@ -1463,9 +1475,35 @@ def page_zones():
     # La premiere zone est ouverte d'entree : une section entierement repliee
     # donne l'impression d'une page vide, et montrer ce qu'il y a dedans evite
     # au visiteur d'avoir a le deviner.
+    # Les villes qui ont leur propre page, rangees par zone. La zone se deduit
+    # des donnees — on cherche le nom de la ville dans les communes de chaque
+    # zone — plutot que de la coder en dur : une quatrieme page de ville se
+    # raccrochera toute seule.
+    #
+    # Sans ce bloc, /expert-batiment-nice/, -cannes/ et -antibes/ ne sont
+    # atteignables depuis aucune page du site : elles l'etaient par la section
+    # « Nos secteurs principaux », retiree le 2026-12-07. verifie.py ne
+    # signale pas les pages orphelines, personne ne l'aurait vu.
+    pages_ville = {}
+    for v in VILLES_PRIORITAIRES:
+        for z in ZONES:
+            if v["nom"] in z["villes"]:
+                pages_ville.setdefault(z["cle"], []).append(v)
+                break
+
     blocs = []
     for rang, z in enumerate(ZONES):
         nombre = len(z["departements"])
+        villes = pages_ville.get(z["cle"], [])
+        liens = ""
+        if villes:
+            liens = ("""
+            <p class="zone-bloc__pages">%s %s</p>"""
+                     % ("Notre page dédiée :" if len(villes) == 1
+                        else "Nos pages dédiées :",
+                        enumeration('<a href="/expert-batiment-%s/">%s</a>'
+                                    % (v["slug"], v["nom"]) for v in villes)))
+
         blocs.append("""        <details class="zone-bloc" id="%s"%s>
           <summary class="zone-bloc__tete">
             <h3>%s</h3>
@@ -1476,7 +1514,7 @@ def page_zones():
             <ul class="zone-bloc__departements">%s</ul>
             <p>%s</p>
             <p class="zone-bloc__legende">Principales communes</p>
-            <ul class="zone-bloc__communes">%s</ul>
+            <ul class="zone-bloc__communes">%s</ul>%s
           </div>
         </details>""" % (
             z["cle"], " open" if rang == 0 else "",
@@ -1485,6 +1523,7 @@ def page_zones():
                     for nom, code in z["departements"]),
             z["texte"],
             "".join("<li>%s</li>" % v for v in z["villes"]),
+            liens,
         ))
 
     corps = """%s

@@ -830,6 +830,25 @@ li { margin-bottom: .4em; }
   font-size: .72rem; font-weight: 800; letter-spacing: .09em;
   text-transform: uppercase; color: var(--orange);
 }
+/* Les trois villes qui ont leur propre page, sous la liste des communes.
+   Separee du texte courant par un filet : c'est une sortie de page, pas une
+   phrase de plus. */
+.zone-bloc__pages {
+  margin: 20px 0 0 !important;
+  padding-top: 16px;
+  border-top: 1px solid var(--gris-bord);
+  font-size: .92rem;
+  color: var(--texte-clair);
+}
+.zone-bloc__pages a {
+  color: var(--bleu-sombre);
+  font-weight: 600;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition);
+}
+.zone-bloc__pages a:hover,
+.zone-bloc__pages a:focus-visible { border-bottom-color: currentColor; }
+
 /* Les communes en colonnes : un index, pas un paragraphe. Le nombre de
    colonnes suit la largeur, sans point de rupture a regler a la main. */
 .zone-bloc__communes {
