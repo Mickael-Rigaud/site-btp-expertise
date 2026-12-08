@@ -3113,6 +3113,82 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
   --teinte-voie: var(--orange);
   --teinte-voie-fond: rgba(255, 138, 0, .07);
 }
+
+/* ==== La voie choisie teinte la suite du rendez-vous ====
+   Une fois le besoin coche, tout ce qui reagit dans le parcours prend sa
+   couleur : le jalon courant, le cadre du champ en cours de saisie, le depot
+   de fichiers, le format du rendez-vous, le jour et l'heure retenus, le
+   bouton qui fait avancer. Le visiteur garde sous les yeux la couleur du
+   bouton sur lequel il a clique en arrivant, jusqu'a la confirmation.
+
+   Les quatre variables sont posees sur .rdv et non sur le formulaire : les
+   jalons sont au-dessus du <form>, pas dedans. Le :has() lit l'etat du bouton
+   radio a l'interieur, ce qui remonte la teinte jusqu'a eux.
+
+   Les deux cases du choix lui-meme gardent leur teinte propre (--teinte-voie
+   ci-dessus) : elles doivent rester bleue et orange cote a cote, sinon le
+   choix ne se lit plus. */
+.rdv {
+  --voie: var(--bleu);
+  --voie-sombre: var(--bleu-sombre);
+  --voie-halo: rgba(11, 187, 246, .16);
+  --voie-fond: rgba(11, 187, 246, .08);
+  --voie-fond-leger: rgba(11, 187, 246, .02);
+  --voie-bord: rgba(11, 187, 246, .55);
+}
+.rdv:has(.besoin-choix--amo input:checked) {
+  --voie: var(--orange);
+  --voie-sombre: var(--orange-sombre);
+  --voie-halo: rgba(255, 138, 0, .18);
+  --voie-fond: rgba(255, 138, 0, .10);
+  --voie-fond-leger: rgba(255, 138, 0, .03);
+  --voie-bord: rgba(255, 138, 0, .55);
+}
+
+/* Le jalon en cours */
+.rdv .jalon.est-courant { border-top-color: var(--voie); }
+.rdv .jalon.est-courant span { background: var(--voie); }
+
+/* Le champ en cours de saisie */
+.rdv .champ input:focus,
+.rdv .champ select:focus,
+.rdv .champ textarea:focus {
+  border-color: var(--voie);
+  box-shadow: 0 0 0 3px var(--voie-halo);
+}
+
+/* Le depot de photos et documents. Au survol il virait a l'orange quelle que
+   soit la voie : desormais il fonce dans sa propre teinte. */
+.rdv .champ--fichiers input[type="file"] {
+  border-color: var(--voie-bord);
+  background: linear-gradient(135deg, var(--voie-fond), var(--voie-fond-leger));
+}
+.rdv .champ--fichiers input[type="file"]:hover,
+.rdv .champ--fichiers input[type="file"]:focus-visible {
+  border-color: var(--voie);
+  background: linear-gradient(135deg, var(--voie-halo), var(--voie-fond-leger));
+}
+.rdv .champ--fichiers input[type="file"]::file-selector-button { background: var(--voie); }
+.rdv .champ--fichiers input[type="file"]:hover::file-selector-button { background: var(--voie-sombre); }
+
+/* Le format du rendez-vous, puis le jour et l'heure */
+.rdv .agenda__formats input:checked + .format__corps { box-shadow: inset 0 3px 0 var(--voie); }
+.rdv .agenda__formats input:focus-visible + .format__corps { outline-color: var(--voie); }
+.rdv .agenda__jour:hover,
+.rdv .agenda__heure:hover { border-color: var(--voie); }
+.rdv .agenda__jour.est-actif,
+.rdv .agenda__heure.est-actif {
+  border-color: var(--voie);
+  background: var(--voie);
+}
+
+/* Le bouton qui fait avancer : « Continuer », puis « Confirmer le rendez-vous ».
+   Le bouton « Retour » et l'appel en cas d'urgence gardent leur contour, ils ne
+   font pas partie du parcours colore. */
+.rdv .etape__actions .bouton:not(.bouton--contour-nuit),
+.rdv .rdv__form button[type="submit"] { background: var(--voie); }
+.rdv .etape__actions .bouton:not(.bouton--contour-nuit):hover,
+.rdv .rdv__form button[type="submit"]:hover { background: var(--voie-sombre); }
 .format__titre em { font-style: normal; font-weight: 500; color: var(--texte-clair); }
 
 /* ---- Récapitulatif avant le créneau ---- */
