@@ -1391,33 +1391,44 @@ def carte_zones(lien=False):
 def page_zones():
     fil = [("Zones d’intervention", None)]
 
-    # Un bloc par zone, dans l'ordre de ZONES, avec l'ancre que vise la
-    # pastille correspondante de l'accueil.
-    # Deux colonnes par zone : l'identite a gauche (nom, departements), la
-    # description et les communes a droite.
+    # Un bloc depliant par zone, dans l'ordre de ZONES, avec l'ancre que vise
+    # la fiche correspondante de la carte de France.
     #
-    # Les communes etaient des pastilles, une par ville : quatre-vingt-huit
-    # pastilles empilees faisaient seize cents pixels de haut pour une liste
-    # de noms. En texte courant elles tiennent en trois lignes, restent
-    # lisibles par les moteurs, et la page redevient parcourable.
+    # Les communes ont ete des pastilles, puis du texte courant : quatre-vingt-
+    # huit pastilles empilees faisaient seize cents pixels de haut, et le
+    # paragraphe qui les a remplacees ressemblait a du remplissage. Elles sont
+    # maintenant rangees en colonnes, dans un panneau que le visiteur ouvre.
+    # Trois lignes au repos, et chacun va voir la region qui le concerne.
+    #
+    # <details> fait tout le travail : pas de script pour ouvrir et fermer.
+    # Il en faut un, en revanche, pour qu'une ancre ouvre le bon panneau —
+    # c'est dans site.js.
+    #
+    # La premiere zone est ouverte d'entree : une section entierement repliee
+    # donne l'impression d'une page vide, et montrer ce qu'il y a dedans evite
+    # au visiteur d'avoir a le deviner.
     blocs = []
-    for z in ZONES:
+    for rang, z in enumerate(ZONES):
         nombre = len(z["departements"])
-        blocs.append("""        <div class="zone-bloc" id="%s">
-          <div class="zone-bloc__tete">
-            <div class="zone__titre"><h3>%s</h3><span>%d département%s</span></div>
+        blocs.append("""        <details class="zone-bloc" id="%s"%s>
+          <summary class="zone-bloc__tete">
+            <h3>%s</h3>
+            <span class="zone-bloc__nombre">%d département%s</span>
+            <span class="zone-bloc__chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="zone-bloc__contenu">
             <ul class="zone-bloc__departements">%s</ul>
-          </div>
-          <div class="zone-bloc__corps">
             <p>%s</p>
-            <p class="zone-bloc__communes"><strong>Principales communes :</strong> %s.</p>
+            <p class="zone-bloc__legende">Principales communes</p>
+            <ul class="zone-bloc__communes">%s</ul>
           </div>
-        </div>""" % (
-            z["cle"], z["nom"], nombre, "s" if nombre > 1 else "",
+        </details>""" % (
+            z["cle"], " open" if rang == 0 else "",
+            z["nom"], nombre, "s" if nombre > 1 else "",
             "".join('<li>%s <span>%s</span></li>' % (nom, code)
                     for nom, code in z["departements"]),
             z["texte"],
-            ", ".join(z["villes"]),
+            "".join("<li>%s</li>" % v for v in z["villes"]),
         ))
 
     corps = """%s
@@ -1434,7 +1445,7 @@ def page_zones():
     </div>
   </section>
 
-  <section class="section section--gris">
+  <section class="section">
     <div class="conteneur">
     %s
       <div class="grille grille--3">

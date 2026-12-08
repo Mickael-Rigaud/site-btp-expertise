@@ -723,6 +723,28 @@
     });
   }
 
+  /* ---- Zones depliantes (page zones d'intervention) ----
+     Les fiches de la carte de France menent a #cote-azur, #ile-de-france et
+     #oise. <details> ne s'ouvre pas tout seul parce qu'on le vise : sans ces
+     quelques lignes, « Voir le detail » amenait sur un panneau ferme.
+
+     On traite l'ancre de l'adresse au chargement, et les clics suivants par
+     hashchange — le navigateur ne refait pas defiler vers une ancre deja
+     atteinte, donc on s'en charge aussi. */
+  var ouvrirZoneVisee = function (defiler) {
+    var id = location.hash.slice(1);
+    if (!id) return;
+    var zone = document.getElementById(id);
+    if (!zone || zone.tagName.toLowerCase() !== "details") return;
+    zone.open = true;
+    if (defiler) zone.scrollIntoView({ block: "start" });
+  };
+
+  if (document.querySelector("details.zone-bloc")) {
+    ouvrirZoneVisee(false);
+    window.addEventListener("hashchange", function () { ouvrirZoneVisee(true); });
+  }
+
   /* ---- Carte de France (page zones d'intervention) ----
      Les departements teintes et la fiche a cote designent la meme zone :
      survoler l'un allume l'autre, par l'attribut data-zone qu'ils partagent.

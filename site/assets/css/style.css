@@ -783,40 +783,79 @@ li { margin-bottom: .4em; }
 /* ---------- Zones d'intervention ---------- */
 /* Les trois zones sont empilées, pas mises en colonnes : chacune porte un
    paragraphe et une liste de communes, et aucune ne doit sembler secondaire. */
-.zones { display: grid; grid-template-columns: 1fr; gap: 0; max-width: var(--largeur); margin: 0 auto; }
-/* L'identite de la zone tient dans la colonne de gauche, le texte a droite.
-   Les deux restent alignes en haut : les descriptions n'ont pas la meme
-   longueur d'une zone a l'autre. */
-.zone-bloc {
-  display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-  gap: 16px 44px;
-  align-items: start;
-  padding: 28px 0;
-  border-top: 1px solid var(--gris-bord);
-  scroll-margin-top: 110px;
+.zones { max-width: var(--largeur); margin: 0 auto; border-top: 1px solid var(--gris-bord); }
+
+/* Une zone par ligne depliante. <details> ouvre et ferme tout seul ; le
+   script ne sert qu'a ouvrir le bon panneau quand on arrive par une ancre. */
+.zone-bloc { border-bottom: 1px solid var(--gris-bord); scroll-margin-top: 110px; }
+.zone-bloc__tete {
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 20px 4px;
+  cursor: pointer;
+  list-style: none;
 }
-.zone-bloc:first-child { border-top: 0; padding-top: 0; }
-@media (max-width: 880px) {
-  .zone-bloc { grid-template-columns: 1fr; gap: 12px; }
+/* Pas de flex-wrap : le chevron, pousse a droite par sa marge auto, partait
+   a la ligne des que le nom et le compte remplissaient un ecran de telephone.
+   Le compte ne se coupe pas non plus — « 8 » et « departements » sur deux
+   lignes se lisent mal. */
+.zone-bloc__nombre { white-space: nowrap; }
+/* Le triangle par defaut de <details> : masque dans les deux familles de
+   navigateurs, le chevron le remplace. */
+.zone-bloc__tete::-webkit-details-marker { display: none; }
+.zone-bloc__tete::marker { content: ""; }
+.zone-bloc__tete h3 {
+  margin: 0; font-weight: 800; text-transform: uppercase; font-size: 1.15rem;
 }
-.zone-bloc__corps > p { margin: 0; max-width: 72ch; }
-/* La liste de communes n'est pas de la prose : la brider a 72 caracteres
-   comme la description lui faisait sept lignes au lieu de quatre. Elle prend
-   toute la colonne. */
+.zone-bloc__nombre { font-weight: 800; color: var(--orange); font-size: .92rem; }
+@media (max-width: 420px) { .zone-bloc__nombre { font-size: .8rem; } }
+.zone-bloc__tete:hover h3 { color: var(--bleu-sombre); }
+.zone-bloc__tete:focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; }
+
+.zone-bloc__chevron {
+  margin-left: auto; flex: none;
+  width: 11px; height: 11px;
+  border-right: 2.5px solid var(--bleu);
+  border-bottom: 2.5px solid var(--bleu);
+  align-self: center;
+  transform: rotate(45deg); transform-origin: 60% 60%;
+  transition: transform .2s ease;
+}
+.zone-bloc[open] .zone-bloc__chevron { transform: rotate(-135deg); }
+
+.zone-bloc__contenu { padding: 0 4px 26px; }
+.zone-bloc__contenu > p { max-width: 80ch; margin: 1em 0 0; }
+.zone-bloc__legende {
+  margin: 1.4em 0 .6em !important;
+  font-family: var(--titre);
+  font-size: .72rem; font-weight: 800; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--orange);
+}
+/* Les communes en colonnes : un index, pas un paragraphe. Le nombre de
+   colonnes suit la largeur, sans point de rupture a regler a la main. */
 .zone-bloc__communes {
-  margin-top: .7em !important;
-  max-width: none !important;
-  font-size: .9rem;
-  color: var(--texte-clair);
-  line-height: 1.55;
+  columns: 4; column-gap: 28px;
+  margin: 0; padding: 0; list-style: none;
+  font-size: .88rem; color: var(--bleu-texte);
 }
-.zone-bloc__communes strong { color: var(--bleu-texte); font-weight: 700; }
+.zone-bloc__communes li {
+  margin: 0 0 4px; padding-left: 12px; position: relative;
+  break-inside: avoid;
+}
+.zone-bloc__communes li::before {
+  content: ""; position: absolute; left: 0; top: .62em;
+  width: 4px; height: 4px; border-radius: 50%; background: var(--bleu);
+}
+@media (max-width: 980px) { .zone-bloc__communes { columns: 3; } }
+@media (max-width: 700px) { .zone-bloc__communes { columns: 2; } }
+@media (prefers-reduced-motion: reduce) {
+  .zone-bloc__chevron { transition: none; }
+}
 
 .zone-bloc__departements {
   display: flex; flex-wrap: wrap; gap: 8px;
   padding: 0; list-style: none; margin: 0;
 }
+.zone-bloc__contenu .zone-bloc__departements { margin-bottom: 2px; }
 .zone-bloc__departements li {
   margin: 0;
   display: inline-flex; align-items: baseline; gap: 6px;
@@ -828,21 +867,6 @@ li { margin-bottom: .4em; }
   font-weight: 600;
 }
 .zone-bloc__departements li span { color: var(--bleu); font-weight: 800; }
-.zone__titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: .6em; }
-.zone__titre h3 { margin: 0; font-weight: 800; text-transform: uppercase; }
-.zone__titre span { font-weight: 800; color: var(--orange); font-size: 1.2rem; }
-.villes { display: flex; flex-wrap: wrap; gap: 9px; padding: 0; list-style: none; margin: 0; }
-.villes li {
-  margin: 0;
-  font-size: .87rem;
-  padding: 7px 14px;
-  border-radius: 40px;
-  background: var(--blanc);
-  border: 1px solid var(--gris-bord);
-  color: var(--bleu-nuit);
-  font-weight: 500;
-}
-.section--nuit .villes li { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: var(--blanc); }
 
 /* ---------- Formulaire ---------- */
 .formulaire {
@@ -3257,114 +3281,6 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
   .etape__actions { flex-direction: column-reverse; }
   .etape__actions .bouton { width: 100%; }
   .recap__ligne b { display: block; min-width: 0; }
-}
-
-/* =========================================================
-   Villes prioritaires : Nice, Cannes, Antibes
-   ========================================================= */
-.villes-prioritaires {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 26px;
-  align-items: start;
-}
-.ville {
-  display: flex;
-  flex-direction: column;
-  background: var(--blanc);
-  border: 1px solid var(--gris-bord);
-  border-radius: 14px;
-  padding: 28px 28px 24px;
-  box-shadow: var(--ombre-carte);
-  scroll-margin-top: 130px;
-}
-.ville__tete {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 16px;
-  border-bottom: 2px solid var(--gris-bord);
-}
-.ville__titre { font-size: 1.1rem; font-weight: 800; margin: 0; line-height: 1.25; }
-.ville__cp {
-  flex: none;
-  font-family: var(--titre);
-  font-size: .74rem;
-  font-weight: 800;
-  letter-spacing: .06em;
-  color: var(--blanc);
-  background: var(--bleu);
-  padding: 3px 9px;
-  border-radius: 20px;
-}
-.ville__chapo {
-  font-family: var(--chapo);
-  font-weight: 300;
-  font-size: .93rem;
-  line-height: 1.6;
-  color: var(--bleu-texte);
-  margin: 0 0 18px;
-}
-.ville__desordres { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 13px; }
-.ville__desordres li { margin: 0; position: relative; padding-left: 20px; }
-.ville__desordres li::before {
-  content: "";
-  position: absolute;
-  left: 0; top: .5em;
-  width: 8px; height: 8px;
-  border-radius: 2px;
-  background: var(--orange);
-}
-.ville__desordres strong {
-  display: block;
-  font-family: var(--titre);
-  font-size: .88rem;
-  font-weight: 700;
-  color: var(--bleu-nuit);
-  line-height: 1.35;
-  margin-bottom: 3px;
-}
-.ville__desordres span {
-  font-size: .86rem;
-  line-height: 1.5;
-  color: var(--texte-clair);
-}
-.ville__quartiers {
-  margin: 0 0 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--gris-bord);
-  font-size: .82rem;
-  line-height: 1.6;
-  color: var(--texte-clair);
-}
-.ville__quartiers span {
-  display: block;
-  font-family: var(--titre);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--bleu-nuit);
-  margin-bottom: 5px;
-}
-.ville__lien {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: .45em;
-  font-family: var(--bouton);
-  font-weight: 500;
-  font-size: .9rem;
-  color: var(--bleu-nuit);
-}
-.ville__lien span { transition: transform var(--transition); }
-.ville__lien:hover { color: var(--bleu-sombre); }
-.ville__lien:hover span { transform: translateX(5px); }
-
-@media (max-width: 1023px) {
-  .villes-prioritaires { grid-template-columns: 1fr; gap: 20px; }
 }
 
 /* Avertissement au pied d'un article de conseils. Discret mais lisible : il
