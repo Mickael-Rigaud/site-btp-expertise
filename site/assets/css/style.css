@@ -2494,11 +2494,18 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 .etiquette-fr.est-active line { stroke: var(--orange); stroke-width: 3; }
 
 .carte-france__liens { display: flex; flex-direction: column; gap: 12px; }
-/* La fleche de ces fiches descend dans la page au lieu d'y mener : elle
-   glisse vers le bas, pas vers la droite comme celle des villes. */
-.carte-france .ville-puce:hover .ville-puce__plus span,
-.carte-france .ville-puce:focus-visible .ville-puce__plus span,
-.carte-france .ville-puce.est-active .ville-puce__plus span {
+
+/* Le bouton suit la carte, centre sous elle. `display: flex` plutot que le
+   `inline-flex` de .bouton : sans cela `margin: auto` ne centre rien. */
+.carte-france__bouton { display: flex; width: fit-content; margin: 34px auto 0; }
+
+/* Sur la page des zones, la fleche de ces fiches descend dans la page au lieu
+   d'y mener : elle glisse vers le bas, pas vers la droite comme celle des
+   villes. Sur l'accueil, la fiche change de page et garde la fleche vers la
+   droite — d'ou le modificateur. */
+.carte-france--ancre .ville-puce:hover .ville-puce__plus span,
+.carte-france--ancre .ville-puce:focus-visible .ville-puce__plus span,
+.carte-france--ancre .ville-puce.est-active .ville-puce__plus span {
   transform: translateY(3px);
 }
 

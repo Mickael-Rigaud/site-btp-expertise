@@ -746,7 +746,7 @@ def page_accueil():
         entete_bloc("Nos compétences",
                     "Les désordres que nous <em>traitons au quotidien</em>"),
         competences,
-        carte_zones(lien=True),
+        bloc_carte_france_accueil(),
         entete_bloc("Nos conseils",
                     "Comprendre les <em>désordres du bâtiment</em>"),
         "\n".join(carte_conseil(a) for a in ARTICLES_PUBLIES[:3]),
@@ -1192,8 +1192,13 @@ def page_reseau():
 # Carte de France : les trois zones d'un seul coup d'œil
 # ---------------------------------------------------------------------------
 
-def carte_france():
+def carte_france(base=""):
     """La France entière, les onze départements teintés.
+
+    `base` préfixe les liens des trois fiches. Vide sur la page des zones,
+    où l'ancre vise le panneau dépliant situé plus bas ; valant
+    « /zones-intervention/ » sur l'accueil, d'où il faut d'abord changer de
+    page.
 
     C'est la seule carte du site qui réponde à « où intervenez-vous ? » sans
     que le visiteur ait à faire le lien lui-même : les deux autres zooment,
@@ -1232,20 +1237,26 @@ def carte_france():
         <text x="%.1f" y="%.1f" style="text-anchor:%s">%s</text>
       </g>""" % (zone, px, py, fin, ty, tx, ty, align, texte))
 
+    # La fleche suit le lien : vers le bas quand le detail est sur la meme
+    # page, vers la droite quand il faut changer de page.
+    fleche = "&darr;" if not base else "&rarr;"
     fiches = []
     for z in ZONES:
         nombre = len(z["departements"])
         fiches.append(
-            """        <a class="ville-puce" data-zone="%s" href="#%s">
+            """        <a class="ville-puce" data-zone="%s" href="%s#%s">
           <span class="ville-puce__tete">
             <span class="ville-puce__nom">%s</span>
             <span class="ville-puce__cp">%d département%s</span>
           </span>
-          <span class="ville-puce__plus">Voir le détail <span aria-hidden="true">&darr;</span></span>
-        </a>""" % (z["cle"], z["cle"], z["nom"], nombre,
-                   "s" if nombre > 1 else ""))
+          <span class="ville-puce__plus">Voir le détail <span aria-hidden="true">%s</span></span>
+        </a>""" % (z["cle"], base, z["cle"], z["nom"], nombre,
+                   "s" if nombre > 1 else "", fleche))
 
-    return """      <div class="carte-france" data-anim>
+    # Sans `base`, les fiches visent une ancre de la page courante : la
+    # fleche pointe vers le bas et le survol la fait glisser dans ce
+    # sens-la. Le modificateur porte cette difference jusqu'au CSS.
+    return """      <div class="carte-france%s" data-anim>
         <div class="carte-france__plan">
           <svg viewBox="%s" role="img"
                aria-label="Carte de France : BTP Expertise intervient sur la Côte d’Azur (Nice, Cannes, Antibes), en Île-de-France et dans l’Oise">
@@ -1265,6 +1276,7 @@ def carte_france():
         </div>
       </div>
 """ % (
+        "" if base else " carte-france--ancre",
         CARTE_FRANCE_VIEWBOX,
         "\n".join("              " + f for f in formes),
         "\n".join("              " + r for r in reperes),
@@ -1291,12 +1303,56 @@ def bloc_carte_france():
     )
 
 
+def bloc_carte_france_accueil():
+    """La même carte, sur l'accueil.
+
+    L'accueil montrait la carte des communes du 06 et du 83 : elle ne disait
+    rien des deux autres zones, reléguées à une note en petits caractères
+    sous les listes. Depuis que le cabinet couvre onze départements, la
+    question « où intervenez-vous ? » se répond mieux par un fond de France.
+
+    Elle est aussi plus légère que celle qu'elle remplace : 27 Ko compressés
+    contre 39, parce que les contours de département demandent bien moins de
+    tracé que ceux de cent soixante-dix communes.
+
+    Les trois fiches mènent à la page des zones, chacune sur son panneau.
+    """
+    return """  <section class="section section--gris">
+    <div class="conteneur">
+    %s
+%s
+      <a class="bouton bouton--bleu carte-france__bouton" href="/zones-intervention/">Voir toutes les villes couvertes</a>
+    </div>
+  </section>
+""" % (
+        entete_bloc("Notre zone géographique",
+                    "Trois zones, <em>onze départements</em>",
+                    "Le cabinet est implanté à Nice et intervient sur toute la Côte "
+                    "d’Azur. L’Île-de-France et l’Oise sont couvertes par un expert "
+                    "indépendant de notre réseau, implanté sur place."),
+        carte_france(base="/zones-intervention/"),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Carte interactive des zones d'intervention
 # ---------------------------------------------------------------------------
 
 def carte_zones(lien=False):
     """Carte SVG des deux départements, commune par commune.
+
+    EN SOMMEIL depuis le 2026-12-08 : plus aucune page ne l'appelle. Elle
+    occupait la section « zone » de l'accueil, remplacée par la carte de
+    France, qui montre les trois zones et pèse moins lourd (27 Ko compressés
+    contre 39).
+
+    Conservée exprès : les pages /expert-batiment-nice/, -cannes/ et
+    -antibes/ existent toujours, et une future page Côte d'Azur est
+    l'endroit naturel pour la reprendre. Ses données sont dans
+    carte_donnees.py (régénérable par outils-carte.py), ses styles dans
+    style.css (.zone-carte, .zone-dept, .commune, .repere) et son
+    interaction dans site.js — tout cela n'est plus servi à personne
+    aujourd'hui, mais reste prêt.
 
     Les tracés viennent du découpage administratif officiel (carte_donnees.py).
     Chaque commune porte son nom : le survol l'affiche, et les villes
