@@ -3092,12 +3092,26 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
 .champ .besoin-choix input {
   width: 17px; height: 17px;
   flex: none; margin: 0; padding: 0; border: 0; border-radius: 0;
-  accent-color: var(--bleu);
+  accent-color: var(--teinte-voie);
 }
-.champ .besoin-choix:hover { border-color: var(--bleu); }
+.champ .besoin-choix:hover { border-color: var(--teinte-voie); }
 .champ .besoin-choix:has(input:checked) {
-  border-color: var(--bleu);
-  background: rgba(11, 187, 246, .07);
+  border-color: var(--teinte-voie);
+  background: var(--teinte-voie-fond);
+}
+
+/* Le code couleur des deux voies du cabinet, repris du hero : l'expertise en
+   bleu clair, l'AMO en orange. Le visiteur retrouve ici la couleur du bouton
+   sur lequel il a cliqué pour arriver. Les deux teintes passent par une
+   variable pour que la bordure, la pastille du radio et le fond de la case
+   cochée bougent ensemble. */
+.champ .besoin-choix--expertise {
+  --teinte-voie: var(--bleu);
+  --teinte-voie-fond: rgba(11, 187, 246, .07);
+}
+.champ .besoin-choix--amo {
+  --teinte-voie: var(--orange);
+  --teinte-voie-fond: rgba(255, 138, 0, .07);
 }
 .format__titre em { font-style: normal; font-weight: 500; color: var(--texte-clair); }
 

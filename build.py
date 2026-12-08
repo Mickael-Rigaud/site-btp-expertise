@@ -661,8 +661,8 @@ def page_accueil():
       <h1 class="hero__titre">%s</h1>
       <p class="hero__accroche">%s</p>
       <div class="hero__actions">
-        <a class="bouton" href="/expertises/">%s</a>
-        <a class="bouton bouton--bleu" href="/amo/">%s</a>
+        <a class="bouton bouton--bleu" href="/expertises/">%s</a>
+        <a class="bouton" href="/amo/">%s</a>
       </div>
       <div class="hero__zones">
 %s
@@ -915,7 +915,7 @@ def page_expertises():
         <p class="cadre-amo__intitule">Vous avez un projet plutôt qu’un problème&nbsp;?</p>
         <p class="cadre-amo__texte">Pour la définition de vos travaux, l’analyse des devis et
         le choix des entreprises, découvrez notre mission d’assistance à maîtrise d’ouvrage.</p>
-        <a class="bouton bouton--bleu" href="/amo/">Découvrir notre accompagnement AMO</a>
+        <a class="bouton" href="/amo/">Découvrir notre accompagnement AMO</a>
       </div>
     </div>
   </section>
@@ -1917,11 +1917,15 @@ def page_contact():
         for besoin, liste in DEMANDES_PAR_BESOIN.items() for o in liste)
     biens = "\n              ".join(
         '<option value="%s">%s</option>' % (b, b) for b in TYPES_BIEN)
+    # Le code couleur du site : l'expertise en bleu clair, l'AMO en orange.
+    # La teinte se deduit du libelle plutot que du rang dans la liste, pour
+    # que l'ordre des deux choix puisse changer sans emporter les couleurs.
     besoins = "\n              ".join(
-        """<label class="besoin-choix" for="bes-%d">
+        """<label class="besoin-choix besoin-choix--%s" for="bes-%d">
                   <input type="radio" id="bes-%d" name="Besoin" value="%s"%s>
                   <span>%s</span>
-                </label>""" % (i, i, b, " checked" if i == 0 else "", b)
+                </label>""" % ("amo" if b.startswith("Assistance") else "expertise",
+                               i, i, b, " checked" if i == 0 else "", b)
         for i, b in enumerate(BESOINS_DEMANDE))
 
     # L'agenda est calculé par le back-office : le site lui demande les
