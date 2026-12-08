@@ -1325,7 +1325,7 @@ def bloc_carte_france_accueil():
     </div>
   </section>
 """ % (
-        entete_bloc("Notre zone géographique",
+        entete_bloc("Notre zone d’intervention",
                     "Trois zones, <em>onze départements</em>",
                     "Le cabinet est implanté à Nice et intervient sur toute la Côte "
                     "d’Azur. L’Île-de-France et l’Oise sont couvertes par un expert "
