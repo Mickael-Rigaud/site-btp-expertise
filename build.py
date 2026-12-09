@@ -2413,11 +2413,15 @@ def page_reglement():
         # Un montant fixe se règle en ligne ; une part des travaux ou un devis
         # ne se prépaient pas : ni « TTC », ni bouton, mais le renvoi au
         # règlement à montant libre, expliqué juste au-dessus.
+        #
+        # Seul le forfait reçoit « à partir de » et « TTC ». Les autres tarifs
+        # portent déjà leur phrase entière dans contenu.py — « 5 à 8 % des
+        # travaux TTC », « Sur devis » — et s'écrivent tels quels : préfixer
+        # une fourchette donnait « à partir de 5 à 8 % ».
         fixe = "€" in p["tarif"]
-        devis = p["tarif"] == "Sur devis"
 
-        montant = ("" if devis else '<span class="regler__depuis">à partir de</span>') \
-                  + p["tarif"] + (' <span>TTC</span>' if fixe else "")
+        montant = ('<span class="regler__depuis">à partir de</span>%s <span>TTC</span>'
+                   % p["tarif"]) if fixe else p["tarif"]
 
         if not fixe:
             action = '<span class="regler__libre">Montant de votre lettre de mission</span>'

@@ -791,13 +791,13 @@ BESOINS = [
 # ---------------------------------------------------------------------------
 # Honoraires (§16 à §19 du cahier des charges)
 # ---------------------------------------------------------------------------
-# Tarifs de départ, TTC, repris du Manuel opérationnel V5 (§2 et §3).
+# Tarifs de départ, TTC, repris du barème du back-office (relevé le
+# 2026-12-09 : barème Expertise et barème AMO).
 #
-# Le manuel exprime ses montants HORS TAXES. Le site s'adresse d'abord à des
-# particuliers, à qui le prix doit être annoncé toutes taxes comprises : les
-# montants ci-dessous sont donc les montants HT du manuel majorés de 20 %.
-# Le HT d'origine est rappelé en commentaire pour que la comparaison avec le
-# manuel reste immédiate.
+# Ils ne se déduisent plus du Manuel opérationnel V5, dont les montants étaient
+# HORS TAXES et majorés de 20 % ici : le barème donne directement du TTC, et
+# ses montants ne retombent pas sur des HT ronds (500 TTC = 416,67 HT). Ne pas
+# rétablir un calcul depuis le manuel — c'est le barème qui fait foi.
 #
 # La grille complète n'est affichée que sur la page Honoraires ; l'accueil
 # n'en montre que trois lignes (§18).
@@ -813,15 +813,16 @@ HONORAIRES_MENTION = (
 # L'AMO ne se chiffre pas au forfait : elle suit le montant des travaux.
 AMO_MENTION = (
     "Les honoraires d’assistance à maîtrise d’ouvrage représentent de 5 à 8 % "
-    "du montant HT des travaux, selon le montant, la durée, la complexité et le "
-    "niveau d’accompagnement, avec un minimum d’honoraires de 3 500 € HT."
+    "du montant TTC des travaux, selon le montant, la durée, la complexité et le "
+    "niveau d’accompagnement, avec un minimum d’honoraires de 3 500 € HT, "
+    "soit 4 200 € TTC."
 )
 
 # Les trois seules lignes affichées sur l'accueil (§18)
 HONORAIRES_ACCUEIL = [
-    ("Expertise pré-achat", "à partir de 900 € TTC"),
-    ("Expertise désordres &amp; malfaçons", "à partir de 1 200 € TTC"),
-    ("Assistance à maîtrise d’ouvrage", "à partir de 5 % des travaux"),
+    ("Expertise pré-achat", "à partir de 500 € TTC"),
+    ("Expertise désordres &amp; malfaçons", "à partir de 650 € TTC"),
+    ("Assistance à maîtrise d’ouvrage", "5 à 8 % des travaux TTC"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -1243,9 +1244,12 @@ PAIEMENT = {
     # reçoit (« livrable »), et son tarif de départ.
     #
     # Trois formes de tarif, que la page sait distinguer :
-    #   "900 €"       un montant de départ, réglable en ligne
-    #   "5 %"         une part des travaux — ni « TTC », ni bouton de paiement
-    #   "Sur devis"   ni l'un ni l'autre
+    #   "500 €"                   un montant de départ, réglable en ligne.
+    #                             La page ajoute « à partir de » et « TTC ».
+    #   "5 à 8 % des travaux TTC" une part des travaux : affichée telle quelle,
+    #   "Sur devis"               sans « à partir de » ni bouton de paiement.
+    # Autrement dit : un tarif qui contient « € » est un forfait, tout le reste
+    # s'écrit en toutes lettres dans les données et s'affiche sans retouche.
     # « lien » ne sert qu'aux montants fixes ; tant qu'il vaut A_CONFIGURER,
     # le bouton affiche « Bientôt disponible ».
     "prestations": [
@@ -1256,7 +1260,7 @@ PAIEMENT = {
                            "Identification des anomalies et points de vigilance",
                            "Travaux à anticiper"],
                 "livrable": "Rapport de synthèse",
-                "tarif": "900 €",
+                "tarif": "500 €",
                 "lien": "A_CONFIGURER",
             },
             {
@@ -1265,7 +1269,7 @@ PAIEMENT = {
                            "Analyse des causes probables",
                            "Préconisations techniques"],
                 "livrable": "Rapport d’expertise détaillé",
-                "tarif": "1 200 €",
+                "tarif": "650 €",
                 "lien": "A_CONFIGURER",
             },
             {
@@ -1274,7 +1278,7 @@ PAIEMENT = {
                            "Identification des défauts et non-conformités apparentes",
                            "Aide à la formulation des réserves"],
                 "livrable": "Relevé des réserves",
-                "tarif": "750 €",
+                "tarif": "650 €",
                 "lien": "A_CONFIGURER",
             },
         ]),
@@ -1283,21 +1287,21 @@ PAIEMENT = {
                 "nom": "AMO ciblée",
                 "etapes": ["Périmètre limité, peu de lots",
                            "Durée courte, accompagnement contenu"],
-                "tarif": "5 %",
+                "tarif": "5 à 8 % des travaux TTC",
                 "lien": "",
             },
             {
                 "nom": "AMO étendue",
                 "etapes": ["Plusieurs lots, accompagnement régulier",
                            "Durée intermédiaire"],
-                "tarif": "Sur devis",
+                "tarif": "5 à 8 % des travaux TTC",
                 "lien": "",
             },
             {
                 "nom": "AMO importante",
                 "etapes": ["Nombreux lots, longue durée",
                            "Complexité ou interfaces élevées"],
-                "tarif": "Sur devis",
+                "tarif": "5 à 8 % des travaux TTC",
                 "lien": "",
             },
         ]),
