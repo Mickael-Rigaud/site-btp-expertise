@@ -1199,11 +1199,9 @@ PROBLEMATIQUES = DEMANDES_PAR_BESOIN["Expertise bâtiment"]
 
 TYPES_BIEN = [
     "Appartement",
-    "Maison individuelle",
-    "Villa",
-    "Immeuble / copropriété",
+    "Maison",
+    "Immeuble",
     "Local professionnel",
-    "Autre",
 ]
 
 # Conservées pour la prise de rendez-vous, qui reste volontairement courte.
