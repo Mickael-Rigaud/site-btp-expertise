@@ -192,6 +192,37 @@
       accorderDemande();
     }
 
+    /* ---- « Autre » ouvre un champ libre ----
+       Le back-office ne connait qu'une seule cle « objet » : la precision ne
+       s'ajoute donc pas a cote, elle se colle a la valeur envoyee sous la
+       forme « Autre : ... ». Rien a changer dans le tableur.
+       Le champ est masque par defaut, et son "required" ne vit que le temps
+       ou il est visible — sinon la validation bloquerait sur un champ cache. */
+    var champAutre = document.getElementById("champ-demande-autre");
+    var saisieAutre = document.getElementById("objet-autre");
+
+    var accorderAutre = function () {
+      if (!champAutre || !saisieAutre || !champDemande || !selDemande) return;
+      var ouvert = !champDemande.hidden && selDemande.value === "Autre";
+      champAutre.hidden = !ouvert;
+      saisieAutre.required = ouvert;
+      if (!ouvert) { saisieAutre.value = ""; }
+    };
+
+    var demandeEnvoyee = function () {
+      var base = val("objet");
+      var precision = saisieAutre ? saisieAutre.value.trim() : "";
+      return (base === "Autre" && precision) ? "Autre : " + precision : base;
+    };
+
+    if (selDemande) {
+      selDemande.addEventListener("change", accorderAutre);
+      rdv.querySelectorAll('input[name="Besoin"]').forEach(function (r) {
+        r.addEventListener("change", accorderAutre);
+      });
+      accorderAutre();
+    }
+
     /* ---- Photos et documents joints ----
        Les fichiers partent en base64 dans le meme envoi que le rendez-vous :
        le back-office les range dans un dossier Drive prive. Les bornes sont
@@ -292,7 +323,7 @@
       if (recap) {
         recap.innerHTML =
           '<span class="recap__ligne"><b>Besoin</b> ' + coche("Besoin") + "</span>" +
-          '<span class="recap__ligne"><b>Demande</b> ' + val("objet") + "</span>" +
+          '<span class="recap__ligne"><b>Demande</b> ' + demandeEnvoyee() + "</span>" +
           '<span class="recap__ligne"><b>Bien</b> ' + val("type-bien") + " à " + val("ville") + "</span>";
       }
     };
@@ -454,7 +485,7 @@
             debut: choisi,
             format: rdv.querySelector('input[name="Format"]:checked').getAttribute("data-cle"),
             besoin: coche("Besoin"),
-            objet: val("objet"),
+            objet: demandeEnvoyee(),
             typeBien: val("type-bien"),
             description: val("description"),
             prenom: val("rdv-prenom"),

@@ -2003,6 +2003,12 @@ def page_contact():
               </select>
             </div>
 
+            <div class="champ" id="champ-demande-autre" hidden>
+              <label for="objet-autre">Précisez votre demande <span class="obligatoire">*</span></label>
+              <input type="text" id="objet-autre" maxlength="120"
+                     placeholder="En quelques mots : toiture, amiante, structure…">
+            </div>
+
             <div class="champ champ--duo">
               <div class="champ">
                 <label for="type-bien">Type de bien <span class="obligatoire">*</span></label>
