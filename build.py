@@ -2013,7 +2013,7 @@ def page_contact():
               </div>
               <div class="champ">
                 <label for="ville">Ville du bien <span class="obligatoire">*</span></label>
-                <input type="text" id="ville" required placeholder="Nice, Cannes, Antibes…" autocomplete="address-level2">
+                <input type="text" id="ville" required placeholder="Nice, Cannes, Paris…" autocomplete="address-level2">
               </div>
             </div>
 
