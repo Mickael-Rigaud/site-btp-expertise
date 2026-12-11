@@ -330,7 +330,14 @@ function inscrireAuCrm(donnees, debut, format) {
       });
 
     var code = reponse.getResponseCode();
-    if (code >= 200 && code < 300) return true;
+    if (code >= 200 && code < 300) {
+      // Les photos du formulaire suivent l'affaire dans le CRM (09/12/2026).
+      try {
+        var affaire = JSON.parse(reponse.getContentText());
+        if (donnees.photos && donnees.photos.length) envoyerPhotosAuCrm(affaire, donnees.photos);
+      } catch (e) { journaliserErreur(e, null); }
+      return true;
+    }
 
     journaliserErreur(
       new Error("CRM : HTTP " + code + " — " + reponse.getContentText().slice(0, 300)),
@@ -1716,24 +1723,21 @@ function apiCreneaux(format) {
 }
 
 
-/** Périodes déjà occupées : rendez-vous du site et événements de l'agenda. */
+/**
+ * Périodes déjà occupées : les événements des agendas.
+ *
+ * L'AGENDA FAIT FOI (09/12/2026). Supprimer un rendez-vous dans Google Agenda
+ * libère son créneau sur le site. Avant, la feuille des rendez-vous le
+ * bloquait encore : elle garde une ligne par réservation, que rien
+ * n'effaçait quand l'événement disparaissait de l'agenda.
+ *
+ * La feuille ne sert plus que de secours, si aucun agenda du site n'a pu
+ * être lu : mieux vaut alors bloquer d'après elle que tout proposer.
+ */
 function creneauxOccupes(depart, fin) {
   var occupes = [];
-
-  var f = feuilleRdv();
-  if (f.getLastRow() > 1) {
-    // On lit jusqu'au statut : un rendez-vous refusé libère son créneau, un
-    // rendez-vous en attente de validation le garde réservé.
-    var valeurs = f.getRange(2, 1, f.getLastRow() - 1, COL_RDV.statut).getValues();
-    for (var i = 0; i < valeurs.length; i++) {
-      var d = valeurs[i][0], t = valeurs[i][1];
-      var statut = valeurs[i][COL_RDV.statut - 1];
-      if (statut === RDV_REFUSE) continue;
-      if (d instanceof Date && t instanceof Date) {
-        occupes.push({ debut: d, fin: t });
-      }
-    }
-  }
+  var duSite = agendasDuSite();
+  var agendaLu = false;
 
   // Les deux agendas du site, plus ceux qui bloquent sans rien recevoir :
   // un rendez-vous d'expertise doit fermer le créneau à une demande d'AMO,
@@ -1744,6 +1748,7 @@ function creneauxOccupes(depart, fin) {
       var cal = ouvrirAgenda(agendas[a]);
       if (!cal) continue;
       var evts = cal.getEvents(depart, fin);
+      if (duSite.indexOf(agendas[a]) !== -1) agendaLu = true;
       for (var j = 0; j < evts.length; j++) {
         if (evts[j].isAllDayEvent()) {
           occupes.push({ debut: evts[j].getAllDayStartDate(),
@@ -1753,9 +1758,25 @@ function creneauxOccupes(depart, fin) {
         }
       }
     } catch (erreur) {
-      // Agenda inaccessible : on continue avec les autres. Mieux vaut un
-      // créneau proposé en trop qu'un agenda entier ignoré en silence.
+      // Agenda inaccessible : on continue avec les autres.
       journaliserErreur(erreur, { agenda: agendas[a] });
+    }
+  }
+
+  if (!agendaLu) {
+    var f = feuilleRdv();
+    if (f.getLastRow() > 1) {
+      // Un rendez-vous refusé libère son créneau, un rendez-vous en attente
+      // de validation le garde réservé.
+      var valeurs = f.getRange(2, 1, f.getLastRow() - 1, COL_RDV.statut).getValues();
+      for (var i = 0; i < valeurs.length; i++) {
+        var d = valeurs[i][0], t = valeurs[i][1];
+        var statut = valeurs[i][COL_RDV.statut - 1];
+        if (statut === RDV_REFUSE) continue;
+        if (d instanceof Date && t instanceof Date) {
+          occupes.push({ debut: d, fin: t });
+        }
+      }
     }
   }
 
@@ -2449,3 +2470,31 @@ function retirerRappelMensuel() {
 }
 
 
+/**
+ * Dépose les photos de la demande dans la fiche projet du CRM (09/12/2026).
+ * Appelée juste après creer_prospect_btp, avec l'identifiant qu'il rend.
+ * Un échec ne coûte rien : la demande, le rendez-vous et les mails sont déjà
+ * passés, et les photos restent dans le Drive et dans le mail du cabinet.
+ */
+function envoyerPhotosAuCrm(affaire, photos) {
+  try {
+    var r = UrlFetchApp.fetch(REGLAGES.crmUrl + "/functions/v1/photos-site-btp", {
+      method: "post",
+      contentType: "application/json",
+      headers: { apikey: REGLAGES.crmCle, Authorization: "Bearer " + REGLAGES.crmCle },
+      payload: JSON.stringify({
+        affaire: affaire,
+        photos: photos.slice(0, 5).map(function (p) {
+          return { nom: p.nom, type: p.type, donnees: p.donnees };
+        })
+      }),
+      muteHttpExceptions: true
+    });
+    if (r.getResponseCode() >= 300) {
+      journaliserErreur(new Error("CRM photos : HTTP " + r.getResponseCode() + " — " +
+        r.getContentText().slice(0, 300)), null);
+    }
+  } catch (erreur) {
+    journaliserErreur(erreur, null);
+  }
+}
