@@ -514,6 +514,18 @@ PICTOS = {
     "eclair": '<path d="M13.5 3 6 13.5h5L10 21l7.5-10.5h-5z"/>',
     "cles": '<circle cx="8" cy="14" r="4"/><path d="m11 11 8-8"/>'
             '<path d="m16.5 5.5 2 2M19 3l2 2"/>',
+    # Pictogrammes des cases a cocher du rendez-vous : types de bien et
+    # demandes sans equivalent plus haut.
+    "appartement": '<rect x="4" y="4" width="16" height="17" rx="2"/>'
+                   '<path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8z"/>'
+                   '<path d="M14 21v-4h2.5v4"/>',
+    "immeuble": '<path d="M3 21V8l7-4v17"/><path d="M10 10h11v11"/>'
+                '<path d="M6 9.5v1M6 13v1M6 16.5v1"/>'
+                '<path d="M13.5 13.5h1M17.5 13.5h1M13.5 17h1M17.5 17h1"/>',
+    "local-pro": '<path d="M4 9h16l-1.2-4H5.2z"/><path d="M5 9v11h14V9"/>'
+                 '<path d="M9.5 20v-6h5v6"/>',
+    "points": '<circle cx="12" cy="12" r="8.5"/>'
+              '<path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
 }
 
 
@@ -523,6 +535,64 @@ def picto(nom, taille=24):
             'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
             'stroke-linejoin="round" aria-hidden="true" focusable="false">%s</svg>'
             % (taille, taille, PICTOS.get(nom, "")))
+
+
+# Pictogramme de chaque case a cocher du rendez-vous. La cle est le libelle
+# exact ecrit dans contenu.py : renommer une demande ou un type de bien la-bas
+# sans toucher a cette table fait retomber la case sur le picto par defaut
+# (trois points), visible mais muet. Les deux listes de demandes ne s'affichent
+# jamais ensemble, un meme picto peut donc servir des deux cotes.
+PICTO_CASE = {
+    # Demandes - expertise batiment
+    "Fissures": "fissure",
+    "Humidité / infiltration": "goutte",
+    "Malfaçons / non-conformités": "loupe-defaut",
+    "Contrôle plomberie &amp; réseaux": "robinet",
+    "Contrôle installations électriques": "eclair",
+    "Litige travaux": "balance",
+    "Pré-achat": "cles",
+    "Réception de travaux": "presse-papier",
+    # Demandes - assistance a maitrise d'ouvrage (les titres viennent de AMO)
+    "Étude du projet": "loupe",
+    "Définition des travaux": "crayon",
+    "Consultation des entreprises": "personnes",
+    "Analyse des devis": "calcul",
+    "Aide au choix des entreprises": "poignee",
+    "Accompagnement pendant les travaux": "casque",
+    "Contrôle visuel de la qualité apparente": "diagnostic",
+    "Comptes rendus &amp; conseils": "rapport",
+    "Assistance à réception": "valide",
+    # Types de bien
+    "Appartement": "appartement",
+    "Maison": "maison",
+    "Immeuble": "immeuble",
+    "Local professionnel": "local-pro",
+    # Commun aux deux listes de demandes
+    "Autre": "points",
+}
+
+
+def cases_choix(libelles, nom, besoin=None, cochee=None):
+    """Une grille de cases a cocher illustrees, a la place d'une liste deroulante.
+
+    Le bouton radio reste le vrai champ : il porte la valeur, il garde la
+    navigation au clavier et la validation du navigateur. Il est seulement
+    rendu transparent par-dessus la carte, pour que le message « Veuillez
+    renseigner ce champ » ait un element visible ou s'accrocher.
+    """
+    cases = []
+    for i, libelle in enumerate(libelles):
+        cases.append(
+            '<label class="carte-choix"%s>'
+            '<input type="radio" name="%s" value="%s"%s required>'
+            '%s<span class="carte-choix__nom">%s</span>'
+            '</label>'
+            % (' data-besoin="%s"' % besoin if besoin else "",
+               nom, libelle,
+               ' checked' if libelle == cochee else "",
+               picto(PICTO_CASE.get(libelle, "points"), 26),
+               libelle))
+    return "\n                ".join(cases)
 
 
 def parcours_double():
@@ -1910,13 +1980,12 @@ def page_contact():
         for i, (cle, libelle, duree, detail) in enumerate(FORMATS_RDV))
 
     # Chaque demande porte le besoin auquel elle se rattache : le script
-    # n'affiche que celles du besoin coché, et masque le champ entier quand le
-    # besoin n'en propose aucune — c'est le cas de l'AMO.
-    problematiques = "\n              ".join(
-        '<option value="%s" data-besoin="%s">%s</option>' % (o, besoin, o)
-        for besoin, liste in DEMANDES_PAR_BESOIN.items() for o in liste)
-    biens = "\n              ".join(
-        '<option value="%s">%s</option>' % (b, b) for b in TYPES_BIEN)
+    # n'affiche que les cases du besoin coché, et masque le champ entier
+    # quand le besoin n'en propose aucune.
+    problematiques = "\n                ".join(
+        cases_choix(liste, "Demande", besoin=besoin)
+        for besoin, liste in DEMANDES_PAR_BESOIN.items())
+    biens = cases_choix(TYPES_BIEN, "TypeBien")
     # Le code couleur du site : l'expertise en bleu clair, l'AMO en orange.
     # La teinte se deduit du libelle plutot que du rang dans la liste, pour
     # que l'ordre des deux choix puisse changer sans emporter les couleurs.
@@ -1996,11 +2065,10 @@ def page_contact():
             </div>
 
             <div class="champ" id="champ-demande">
-              <label for="objet">Votre demande <span class="obligatoire">*</span></label>
-              <select id="objet" required>
-                <option value="">Choisissez votre demande</option>
-              %s
-              </select>
+              <span class="champ__intitule">Votre demande <span class="obligatoire">*</span></span>
+              <div class="cartes-choix" id="choix-demande" role="radiogroup" aria-label="Votre demande">
+                %s
+              </div>
             </div>
 
             <div class="champ" id="champ-demande-autre" hidden>
@@ -2009,30 +2077,38 @@ def page_contact():
                      placeholder="En quelques mots : toiture, amiante, structure…">
             </div>
 
-            <div class="champ champ--duo">
-              <div class="champ">
-                <label for="type-bien">Type de bien <span class="obligatoire">*</span></label>
-                <select id="type-bien" required>
-                  <option value="">Choisissez</option>
-              %s
-                </select>
-              </div>
-              <div class="champ">
-                <label for="ville">Ville du bien <span class="obligatoire">*</span></label>
-                <input type="text" id="ville" required placeholder="Nice, Cannes, Paris…" autocomplete="address-level2">
+            <div class="champ">
+              <span class="champ__intitule">Type de bien <span class="obligatoire">*</span></span>
+              <div class="cartes-choix cartes-choix--bien" role="radiogroup" aria-label="Type de bien">
+                %s
               </div>
             </div>
 
             <div class="champ">
-              <label for="description">Description de la situation <span class="obligatoire">*</span></label>
-              <textarea id="description" required rows="5" placeholder="Décrivez les désordres constatés, leur ancienneté, l’année de construction si vous la connaissez, et ce que vous attendez de notre intervention."></textarea>
+              <label for="ville">Ville du bien <span class="obligatoire">*</span></label>
+              <input type="text" id="ville" required placeholder="Nice, Cannes, Paris…" autocomplete="address-level2">
+            </div>
+
+            <div class="champ">
+              <label for="description">
+                <span id="description-intitule"
+                      data-expertise="Description de la situation"
+                      data-amo="Description de votre projet">Description de la situation</span>
+                <span class="obligatoire">*</span>
+              </label>
+              <textarea id="description" required rows="5"
+                data-aide-expertise="Décrivez les désordres constatés, leur ancienneté, l’année de construction si vous la connaissez, et ce que vous attendez de notre intervention."
+                data-aide-amo="Décrivez votre projet : la nature des travaux envisagés, la surface concernée, le budget et le calendrier que vous avez en tête, et où vous en êtes — simple idée, devis déjà reçus ou chantier prêt à démarrer."
+                placeholder="Décrivez les désordres constatés, leur ancienneté, l’année de construction si vous la connaissez, et ce que vous attendez de notre intervention."></textarea>
             </div>
 
             <div class="champ champ--fichiers">
               <label for="photos">Photos et documents <span class="facultatif">facultatif</span></label>
               <input type="file" id="photos" multiple
                      accept="image/jpeg,image/png,image/webp,image/heic,application/pdf">
-              <p class="champ__aide">Photos des désordres, devis, rapport existant, plans.
+              <p class="champ__aide"><span id="fichiers-exemples"
+                    data-expertise="Photos des désordres, devis, rapport existant, plans."
+                    data-amo="Plans, devis déjà reçus, photos des lieux, documents du projet.">Photos des désordres, devis, rapport existant, plans.</span>
               5 fichiers au maximum, 5 Mo chacun. Formats acceptés : JPEG, PNG, WebP, HEIC et PDF.</p>
               <ul class="fichiers-liste" id="fichiers-liste"></ul>
             </div>

@@ -3118,6 +3118,71 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
   --teinte-voie-fond: rgba(255, 138, 0, .07);
 }
 
+/* ---- Cases a cocher illustrees : la demande et le type de bien ----
+   Le bouton radio reste le vrai champ. Il est etale, transparent, par-dessus
+   toute la carte : le clic et le clavier marchent sans JavaScript, et le
+   message « Veuillez renseigner ce champ » a un element visible ou
+   s'accrocher. La couleur vient de --voie, donc une case d'expertise est
+   bleue et une case d'AMO orange, sans regle en double. */
+.cartes-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.champ .carte-choix {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 15px 9px 13px;
+  text-align: center;
+  border: 2px solid var(--gris-bord);
+  border-radius: 10px;
+  background: var(--blanc);
+  cursor: pointer;
+  font-family: var(--titre);
+  font-weight: 600;
+  font-size: .83rem;
+  line-height: 1.3;
+  color: var(--bleu-nuit);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.champ .carte-choix[hidden] { display: none; }
+.champ .carte-choix input {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  margin: 0; padding: 0;
+  border: 0; border-radius: 10px;
+  background: none;
+  opacity: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.champ .carte-choix .picto {
+  color: var(--texte-clair);
+  transition: color .18s ease;
+}
+.champ .carte-choix__nom { display: block; }
+.champ .carte-choix:hover {
+  border-color: var(--voie, var(--bleu));
+  transform: translateY(-1px);
+}
+.champ .carte-choix:hover .picto { color: var(--voie, var(--bleu)); }
+.champ .carte-choix:has(input:checked) {
+  border-color: var(--voie, var(--bleu));
+  background: var(--voie-fond, rgba(11, 187, 246, .08));
+}
+.champ .carte-choix:has(input:checked) .picto { color: var(--voie, var(--bleu)); }
+.champ .carte-choix:has(input:focus-visible) {
+  outline: 2px solid var(--voie, var(--bleu));
+  outline-offset: 2px;
+}
+
 /* ==== La voie choisie teinte la suite du rendez-vous ====
    Une fois le besoin coche, tout ce qui reagit dans le parcours prend sa
    couleur : le jalon courant, le cadre du champ en cours de saisie, le depot
@@ -3398,6 +3463,11 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
   .jalon span { width: 22px; height: 22px; font-size: .72rem; }
   .rdv__form .etape { padding: 24px 20px 22px; }
   .besoins-choix { grid-template-columns: 1fr; }
+  /* Deux colonnes coute que coute : empilees une par une, les neuf cases
+     de la demande feraient 800 px de haut et l'etape deviendrait un
+     couloir. Le picto retrecit avec la carte. */
+  .cartes-choix { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .champ .carte-choix { padding: 13px 7px 11px; font-size: .79rem; gap: 6px; }
   .etape__actions { flex-direction: column-reverse; }
   .etape__actions .bouton { width: 100%; }
   .recap__ligne b { display: block; min-width: 0; }

@@ -160,37 +160,33 @@
     };
 
     /* ---- La demande depend du besoin ----
-       Les options de tous les besoins sont dans le HTML ; on ne laisse que
-       celles du besoin coche. Si le besoin n'en propose aucune (l'AMO), le
-       champ disparait entierement — et son "required" avec lui, sinon la
-       validation bloquerait sur un champ invisible. */
+       Les cases des deux besoins sont dans le HTML ; on n'affiche que celles
+       du besoin coche. Les autres sont masquees ET desactivees : un bouton
+       radio "required" encore actif mais invisible ferait echouer la
+       validation sur un element que le navigateur ne peut pas montrer.
+       Si un besoin n'offre aucune demande, le champ entier disparait. */
     var champDemande = document.getElementById("champ-demande");
-    var selDemande = document.getElementById("objet");
-    if (champDemande && selDemande) {
-      var toutesOptions = [].slice.call(selDemande.querySelectorAll("option[data-besoin]"));
+    var grilleDemande = document.getElementById("choix-demande");
+    var casesDemande = grilleDemande
+      ? [].slice.call(grilleDemande.querySelectorAll(".carte-choix[data-besoin]"))
+      : [];
 
-      var accorderDemande = function () {
-        var besoin = coche("Besoin");
-        var gardees = toutesOptions.filter(function (o) {
-          return o.getAttribute("data-besoin") === besoin;
-        });
+    var accorderDemande = function () {
+      if (!champDemande || !casesDemande.length) return;
+      var besoin = coche("Besoin");
+      var visibles = 0;
 
-        toutesOptions.forEach(function (o) {
-          if (gardees.indexOf(o) === -1) { o.remove(); }
-          else if (!o.parentNode) { selDemande.appendChild(o); }
-        });
-
-        var utile = gardees.length > 0;
-        champDemande.hidden = !utile;
-        selDemande.required = utile;
-        if (!utile) { selDemande.value = ""; }
-      };
-
-      rdv.querySelectorAll('input[name="Besoin"]').forEach(function (r) {
-        r.addEventListener("change", accorderDemande);
+      casesDemande.forEach(function (c) {
+        var garde = c.getAttribute("data-besoin") === besoin;
+        var bouton = c.querySelector("input");
+        c.hidden = !garde;
+        bouton.disabled = !garde;
+        if (garde) { visibles++; }
+        else if (bouton.checked) { bouton.checked = false; }
       });
-      accorderDemande();
-    }
+
+      champDemande.hidden = visibles === 0;
+    };
 
     /* ---- « Autre » ouvre un champ libre ----
        Le back-office ne connait qu'une seule cle « objet » : la precision ne
@@ -202,26 +198,58 @@
     var saisieAutre = document.getElementById("objet-autre");
 
     var accorderAutre = function () {
-      if (!champAutre || !saisieAutre || !champDemande || !selDemande) return;
-      var ouvert = !champDemande.hidden && selDemande.value === "Autre";
+      if (!champAutre || !saisieAutre) return;
+      var ouvert = coche("Demande") === "Autre";
       champAutre.hidden = !ouvert;
       saisieAutre.required = ouvert;
       if (!ouvert) { saisieAutre.value = ""; }
     };
 
     var demandeEnvoyee = function () {
-      var base = val("objet");
+      var base = coche("Demande");
       var precision = saisieAutre ? saisieAutre.value.trim() : "";
       return (base === "Autre" && precision) ? "Autre : " + precision : base;
     };
 
-    if (selDemande) {
-      selDemande.addEventListener("change", accorderAutre);
-      rdv.querySelectorAll('input[name="Besoin"]').forEach(function (r) {
-        r.addEventListener("change", accorderAutre);
+    /* ---- La description change de question selon la voie ----
+       Une expertise part de desordres constates, une AMO d'un projet a venir :
+       la meme invite ne peut pas servir aux deux. Les deux redactions sont
+       dans le HTML, en attributs data-, et ne sont donc ecrites qu'une fois.
+       La voie se lit sur la case elle-meme, pas sur le libelle du besoin :
+       renommer « Assistance a Maitrise d'Ouvrage » ne casse rien. */
+    var caseAmo = rdv.querySelector(".besoin-choix--amo input");
+    var description = document.getElementById("description");
+    var intituleDescription = document.getElementById("description-intitule");
+    var exemplesFichiers = document.getElementById("fichiers-exemples");
+
+    var accorderDescription = function () {
+      if (!description) return;
+      var cle = (caseAmo && caseAmo.checked) ? "amo" : "expertise";
+      var aide = description.getAttribute("data-aide-" + cle);
+      if (aide) { description.placeholder = aide; }
+      if (intituleDescription) {
+        var titre = intituleDescription.getAttribute("data-" + cle);
+        if (titre) { intituleDescription.textContent = titre; }
+      }
+      if (exemplesFichiers) {
+        var exemples = exemplesFichiers.getAttribute("data-" + cle);
+        if (exemples) { exemplesFichiers.textContent = exemples; }
+      }
+    };
+
+    rdv.querySelectorAll('input[name="Besoin"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        accorderDemande();
+        accorderAutre();
+        accorderDescription();
       });
-      accorderAutre();
-    }
+    });
+    rdv.querySelectorAll('input[name="Demande"]').forEach(function (r) {
+      r.addEventListener("change", accorderAutre);
+    });
+    accorderDemande();
+    accorderAutre();
+    accorderDescription();
 
     /* ---- Photos et documents joints ----
        Les fichiers partent en base64 dans le meme envoi que le rendez-vous :
@@ -324,7 +352,7 @@
         recap.innerHTML =
           '<span class="recap__ligne"><b>Besoin</b> ' + coche("Besoin") + "</span>" +
           '<span class="recap__ligne"><b>Demande</b> ' + demandeEnvoyee() + "</span>" +
-          '<span class="recap__ligne"><b>Bien</b> ' + val("type-bien") + " à " + val("ville") + "</span>";
+          '<span class="recap__ligne"><b>Bien</b> ' + coche("TypeBien") + " à " + val("ville") + "</span>";
       }
     };
 
@@ -486,7 +514,7 @@
             format: rdv.querySelector('input[name="Format"]:checked').getAttribute("data-cle"),
             besoin: coche("Besoin"),
             objet: demandeEnvoyee(),
-            typeBien: val("type-bien"),
+            typeBien: coche("TypeBien"),
             description: val("description"),
             prenom: val("rdv-prenom"),
             nom: val("rdv-nom"),
