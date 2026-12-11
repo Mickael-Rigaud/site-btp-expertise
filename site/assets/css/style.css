@@ -3163,21 +3163,41 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
   appearance: none;
   cursor: pointer;
 }
+/* La couleur des pictos de la page Expertises (--bleu-sombre sur .expertise__picto),
+   prise ici par --voie-sombre pour que l'AMO ait la sienne en orange fonce.
+   Le trait est un peu plus epais qu'ailleurs sur le site : a 32 px, 1,6
+   donnait un dessin qui s'effacait a cote du libelle en gras. */
 .champ .carte-choix .picto {
-  color: var(--texte-clair);
-  transition: color .18s ease;
+  color: var(--voie-sombre, var(--bleu-sombre));
+  stroke-width: 1.75;
+}
+/* Le carre arrondi des pictos de la page Expertises. Son fond prend
+   --voie-halo et non --voie-fond : une fois la case cochee, la carte porte
+   deja --voie-fond, et un carre de la meme teinte y disparaitrait. */
+.champ .carte-choix__picto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--voie-halo, rgba(11, 187, 246, .16));
+  box-shadow: 0 2px 7px rgba(38, 44, 66, .12);
+  transition: box-shadow .18s ease;
+}
+.champ .carte-choix:hover .carte-choix__picto,
+.champ .carte-choix:has(input:checked) .carte-choix__picto {
+  box-shadow: 0 5px 13px rgba(38, 44, 66, .16);
 }
 .champ .carte-choix__nom { display: block; }
 .champ .carte-choix:hover {
   border-color: var(--voie, var(--bleu));
   transform: translateY(-1px);
 }
-.champ .carte-choix:hover .picto { color: var(--voie, var(--bleu)); }
 .champ .carte-choix:has(input:checked) {
   border-color: var(--voie, var(--bleu));
   background: var(--voie-fond, rgba(11, 187, 246, .08));
 }
-.champ .carte-choix:has(input:checked) .picto { color: var(--voie, var(--bleu)); }
 .champ .carte-choix:has(input:focus-visible) {
   outline: 2px solid var(--voie, var(--bleu));
   outline-offset: 2px;
@@ -3468,6 +3488,7 @@ a[href^="tel:"].est-devoile { animation: devoile .28s ease; }
      couloir. Le picto retrecit avec la carte. */
   .cartes-choix { grid-template-columns: 1fr 1fr; gap: 8px; }
   .champ .carte-choix { padding: 13px 7px 11px; font-size: .79rem; gap: 6px; }
+  .champ .carte-choix__picto { width: 42px; height: 42px; border-radius: 11px; }
   .etape__actions { flex-direction: column-reverse; }
   .etape__actions .bouton { width: 100%; }
   .recap__ligne b { display: block; min-width: 0; }

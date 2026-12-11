@@ -585,12 +585,13 @@ def cases_choix(libelles, nom, besoin=None, cochee=None):
         cases.append(
             '<label class="carte-choix"%s>'
             '<input type="radio" name="%s" value="%s"%s required>'
-            '%s<span class="carte-choix__nom">%s</span>'
+            '<span class="carte-choix__picto">%s</span>'
+            '<span class="carte-choix__nom">%s</span>'
             '</label>'
             % (' data-besoin="%s"' % besoin if besoin else "",
                nom, libelle,
                ' checked' if libelle == cochee else "",
-               picto(PICTO_CASE.get(libelle, "points"), 26),
+               picto(PICTO_CASE.get(libelle, "points"), 32),
                libelle))
     return "\n                ".join(cases)
 
