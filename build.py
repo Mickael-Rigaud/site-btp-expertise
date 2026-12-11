@@ -338,7 +338,7 @@ def jsonld_cabinet():
             "latitude": SITE["latitude"],
             "longitude": SITE["longitude"],
         },
-        # Les trois zones, leurs onze départements et les communes citées sur
+        # Les trois zones, leurs départements et les communes citées sur
         # le site. C'est ce champ, et non l'adresse du siège, qui dit à Google
         # où le cabinet intervient.
         "areaServed": (
@@ -1276,7 +1276,7 @@ def page_reseau():
 # ---------------------------------------------------------------------------
 
 def carte_france(base=""):
-    """La France entière, les onze départements teintés.
+    """La France entière, les départements des trois zones teintés.
 
     `base` préfixe les liens des trois fiches. Vide sur la page des zones,
     où l'ancre vise le panneau dépliant situé plus bas ; valant
@@ -1368,6 +1368,17 @@ def carte_france(base=""):
     )
 
 
+# Le nombre de departements s'ecrit en lettres dans les titres, et il change
+# des qu'une zone change de perimetre : « onze » est reste faux une journee.
+# Derive de TOUS_DEPARTEMENTS, il suit tout seul.
+NOMBRES_LETTRES = {
+    1: "un", 2: "deux", 3: "trois", 4: "quatre", 5: "cinq", 6: "six",
+    7: "sept", 8: "huit", 9: "neuf", 10: "dix", 11: "onze", 12: "douze",
+}
+
+DEPARTEMENTS_LETTRES = NOMBRES_LETTRES[len(TOUS_DEPARTEMENTS)]
+
+
 def bloc_carte_france():
     """La carte de France et son en-tête, en ouverture de la page zones."""
     return """  <section class="section">
@@ -1378,7 +1389,7 @@ def bloc_carte_france():
   </section>
 """ % (
         entete_bloc("Où nous intervenons",
-                    "Trois zones, <em>onze départements</em>",
+                    "Trois zones, <em>%s départements</em>" % DEPARTEMENTS_LETTRES,
                     "Le cabinet est implanté à Nice et intervient sur toute la Côte "
                     "d’Azur. L’Île-de-France et l’Oise sont couvertes par un expert "
                     "indépendant de notre réseau, implanté sur place."),
@@ -1391,7 +1402,7 @@ def bloc_carte_france_accueil():
 
     L'accueil montrait la carte des communes du 06 et du 83 : elle ne disait
     rien des deux autres zones, reléguées à une note en petits caractères
-    sous les listes. Depuis que le cabinet couvre onze départements, la
+    sous les listes. Depuis que le cabinet couvre plusieurs régions, la
     question « où intervenez-vous ? » se répond mieux par un fond de France.
 
     Elle est aussi plus légère que celle qu'elle remplace : 27 Ko compressés
@@ -1409,7 +1420,7 @@ def bloc_carte_france_accueil():
   </section>
 """ % (
         entete_bloc("Notre zone d’intervention",
-                    "Trois zones, <em>onze départements</em>",
+                    "Trois zones, <em>%s départements</em>" % DEPARTEMENTS_LETTRES,
                     "Le cabinet est implanté à Nice et intervient sur toute la Côte "
                     "d’Azur. L’Île-de-France et l’Oise sont couvertes par un expert "
                     "indépendant de notre réseau, implanté sur place."),
@@ -1661,8 +1672,9 @@ def page_zones():
     PAGES.append(page(
         "zones-intervention",
         "Expert bâtiment : Côte d’Azur, Île-de-France, Oise | BTP Expertise",
-        "Expertise en bâtiment sur la Côte d’Azur (06, 83), en Île-de-France et dans "
-        "l’Oise : Nice, Cannes, Antibes, Toulon, Paris, Versailles, Beauvais, Compiègne.",
+        "Expertise en bâtiment sur la Côte d’Azur (06, 83), en Île-de-France "
+        "(75, 92, 93, 95) et dans l’Oise : Nice, Cannes, Toulon, Paris, "
+        "Saint-Denis, Beauvais.",
         corps, "/zones-intervention/", fil=fil,
     ))
 

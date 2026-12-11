@@ -123,13 +123,16 @@ VILLES_83 = [
     "Roquebrune-sur-Argens", "La Crau", "Saint-Cyr-sur-Mer",
 ]
 
+# Paris, les Hauts-de-Seine, la Seine-Saint-Denis et le Val-d'Oise
+# uniquement : les communes du 77, 78, 91 et 94 ont ete retirees le
+# 2026-12-11 avec les departements correspondants.
 VILLES_IDF = [
-    "Paris", "Boulogne-Billancourt", "Neuilly-sur-Seine", "Versailles",
-    "Saint-Maur-des-Fossés", "Vincennes", "Montreuil", "Nanterre",
-    "Rueil-Malmaison", "Issy-les-Moulineaux", "Levallois-Perret", "Colombes",
-    "Asnières-sur-Seine", "Saint-Denis", "Créteil", "Vitry-sur-Seine",
-    "Argenteuil", "Cergy", "Sartrouville", "Meaux",
-    "Évry-Courcouronnes", "Nogent-sur-Marne",
+    "Paris", "Boulogne-Billancourt", "Neuilly-sur-Seine", "Courbevoie",
+    "Nanterre", "Rueil-Malmaison", "Issy-les-Moulineaux", "Levallois-Perret",
+    "Colombes", "Asnières-sur-Seine", "Antony", "Clamart",
+    "Saint-Denis", "Montreuil", "Aubervilliers", "Pantin",
+    "Aulnay-sous-Bois", "Noisy-le-Grand",
+    "Argenteuil", "Cergy", "Pontoise", "Sarcelles",
 ]
 
 VILLES_60 = [
@@ -176,21 +179,25 @@ ZONES = [
         "cle": "ile-de-france",
         "nom": "Île-de-France",
         "avec_prep": "en Île-de-France",
+        # Quatre departements, pas les huit : l'expert du reseau couvre
+        # Paris, la proche banlieue nord et ouest, et le Val-d'Oise qui
+        # touche l'Oise. Retirer 77, 78, 91 et 94 suffit a mettre a jour la
+        # page Zones, la carte de France, le formulaire de candidature du
+        # reseau et les donnees structurees : tout est construit d'ici.
         "departements": [
-            ("Paris", "75"), ("Seine-et-Marne", "77"), ("Yvelines", "78"),
-            ("Essonne", "91"), ("Hauts-de-Seine", "92"),
-            ("Seine-Saint-Denis", "93"), ("Val-de-Marne", "94"),
-            ("Val-d’Oise", "95"),
+            ("Paris", "75"), ("Hauts-de-Seine", "92"),
+            ("Seine-Saint-Denis", "93"), ("Val-d’Oise", "95"),
         ],
         "villes": VILLES_IDF,
         "texte": (
-            "De Paris aux franges de la grande couronne : immeubles "
-            "haussmanniens à planchers bois et poutrelles métalliques, pavillons "
-            "en meulière de la première couronne, grands ensembles des années "
-            "60-70 et copropriétés dont les travaux arrivent tous en même temps. "
-            "Le sous-sol compte autant que le bâti — gypse à l’est, anciennes "
-            "carrières au sud, argiles sensibles sur une grande partie de la "
-            "petite couronne."
+            "De Paris à la vallée de l’Oise : immeubles haussmanniens à "
+            "planchers bois et poutrelles métalliques, pavillons en meulière de "
+            "la proche banlieue, grands ensembles des années 60-70 et "
+            "copropriétés dont les travaux arrivent tous en même temps. Le "
+            "sous-sol compte autant que le bâti — gypse en Seine-Saint-Denis, "
+            "anciennes carrières de gypse et de calcaire sous les Hauts-de-Seine "
+            "et le Val-d’Oise, argiles sensibles au retrait-gonflement sur une "
+            "bonne partie de la petite couronne."
         ),
     },
     {
@@ -1139,8 +1146,10 @@ FAQ = [
     ("Dans quelles régions intervenez-vous ?",
      ["Dans trois zones. Sur la <strong>Côte d’Azur</strong>, où le cabinet est "
       "implanté : l’ensemble des Alpes-Maritimes (06) et du Var (83), de Menton à "
-      "Saint-Cyr-sur-Mer. En <strong>Île-de-France</strong>, sur les huit "
-      "départements. Et dans l’<strong>Oise</strong> (60).",
+      "Saint-Cyr-sur-Mer. En <strong>Île-de-France</strong>, sur quatre "
+      "départements : Paris (75), les Hauts-de-Seine (92), la "
+      "Seine-Saint-Denis (93) et le Val-d’Oise (95). Et dans "
+      "l’<strong>Oise</strong> (60).",
       "L’Île-de-France et l’Oise sont couvertes par un expert indépendant de "
       "notre réseau, implanté sur place. Si votre commune se situe en dehors de "
       "ces trois zones, écrivez-nous : nous vous dirons franchement si nous "

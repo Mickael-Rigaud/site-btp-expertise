@@ -6,7 +6,7 @@ question « où intervenez-vous ? ». Les deux autres zooment :
 `outils-carte.py` descend à la commune sur le 06 et le 83,
 `outils-carte-nord.py` s'arrête au département sur l'Île-de-France et l'Oise.
 
-Ici on dessine les 96 départements métropolitains. Les onze qui nous
+Ici on dessine les 96 départements métropolitains. Ceux qui nous
 concernent sont teintés, les autres restent gris : c'est le contraste qui
 porte l'information, pas les étiquettes.
 
@@ -29,12 +29,13 @@ import sys
 LARGEUR = 1000.0      # largeur utile du trace, avant marges
 TOLERANCE = 1.6       # simplification, en unites du viewBox
 
-# Les onze departements des trois zones. Tous les autres restent muets.
+# Les sept departements des trois zones. Tous les autres restent muets.
+# L'Ile-de-France s'arrete a quatre departements depuis le 2026-12-11 :
+# le 77, le 78, le 91 et le 94 n'en font plus partie.
 ZONES_DEPARTEMENTS = {
     "06": "cote-azur", "83": "cote-azur",
-    "75": "ile-de-france", "77": "ile-de-france", "78": "ile-de-france",
-    "91": "ile-de-france", "92": "ile-de-france", "93": "ile-de-france",
-    "94": "ile-de-france", "95": "ile-de-france",
+    "75": "ile-de-france", "92": "ile-de-france",
+    "93": "ile-de-france", "95": "ile-de-france",
     "60": "oise",
 }
 
