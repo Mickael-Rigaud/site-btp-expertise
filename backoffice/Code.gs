@@ -255,23 +255,31 @@ function enregistrerLigne(champs, photos) {
 /* Le CRM a ses propres listes de valeurs : on y fait correspondre celles du
    site plutôt que d'envoyer du texte libre, sinon les filtres et les
    statistiques du CRM ne retrouvent pas leurs petits. */
-var CRM_PROBLEMATIQUE = {
-  "Fissures": "Fissures",
-  "Humidité / infiltration": "Humidité",
-  "Malfaçons / non-conformités": "Malfaçons",
-  "Plomberie": "Plomberie",
-  "Électricité": "Électricité",
-  "Litige travaux": "Litige travaux",
-  "Avant achat": "Avant achat",
-  "Réception de travaux": "Réception de travaux"
-};
-
+// ⚠ IL N'Y A PLUS DE TABLE POUR LA DEMANDE (11/12/2026). Il y en avait une,
+// et ses clés étaient les libellés d'AVANT la refonte des cartes : « Plomberie »
+// quand le formulaire dit « Contrôle plomberie & réseaux », « Avant achat »
+// quand il dit « Pré-achat », rien du tout pour les dix demandes d'AMO. Tout
+// ce qu'elle ne reconnaissait pas devenait « Autre ». Résultat dans le CRM, au
+// test du 11/12 : motif « Autre », et un deuxième désordre fantôme posé sur
+// « Non localisé ». **La demande part désormais telle quelle** : une table de
+// plus, c'est une table de plus à tenir à jour quand le site change de mots.
+// La traduction vers les désordres du schéma se fait côté CRM, à un seul
+// endroit (`DESORDRE_DE_LA_DEMANDE` dans js/pages/btp-projet.js).
+//
+// ⚠ LES CLÉS DE CRM_TYPE_BIEN SONT LES CARTES DU FORMULAIRE, mot pour mot.
+// Elles disaient « Maison individuelle » et « Villa » quand le formulaire dit
+// « Maison », « Immeuble / copropriété » quand il dit « Immeuble » : deux
+// types sur quatre tombaient dans « Autre ». Avant d'y toucher, relire
+// `name="TypeBien"` dans site/contact/index.html.
 var CRM_TYPE_BIEN = {
   "Appartement": "Appartement",
+  "Maison": "Maison",
+  "Immeuble": "Immeuble",
+  "Local professionnel": "Local pro",
+  // anciens libellés, au cas où une page du site n'aurait pas été regénérée
   "Maison individuelle": "Maison",
   "Villa": "Maison",
-  "Immeuble / copropriété": "Immeuble",
-  "Local professionnel": "Local pro"
+  "Immeuble / copropriété": "Immeuble"
 };
 
 
@@ -286,11 +294,12 @@ function inscrireAuCrm(donnees, debut, format) {
 
   var demande = nettoyer(donnees.objet);
   var besoin = nettoyer(donnees.besoin);
-  // Les missions d'AMO n'ont pas d'équivalent un à un dans le CRM : elles
-  // entrent toutes sous « AMO / accompagnement », le détail restant dans la
-  // description.
-  var problematique = CRM_PROBLEMATIQUE[demande] ||
-                      (estAmo(donnees) ? "AMO / accompagnement" : "Autre");
+  // La demande part telle quelle, expertise comme AMO. Les dix demandes d'AMO
+  // entraient toutes sous « AMO / accompagnement » : « Étude du projet » et
+  // « Analyse des devis » arrivaient donc identiques dans le CRM, alors que ce
+  // n'est pas la même mission. Le tri Expertise / AMO ne s'appuie pas là-dessus,
+  // il lit `p_besoin` (voir plus bas).
+  var problematique = demande || "Autre";
 
   var charge = {
     p_prenom: nettoyer(donnees.prenom),
